@@ -11,8 +11,9 @@
       "files": [
         "include/linux/compiler.h"
       ],
-      "status": "unvalidated-copy-for-7.4",
-      "validation": "not re-validated for 7.4-rc4"
+      "status": "dropped-obsolete-for-7.4",
+      "validation": "Obsolete on 7.4: include/linux/compiler.h no longer pulls in asm/rwonce.h at all (only asm-generic/barrier.h and kunit/test.h do), so there is no kernel/userspace split to fix.",
+      "action": "drop"
     },
     {
       "patch": "103-kbuild-export-SUBARCH.patch",
@@ -21,8 +22,9 @@
       "files": [
         "Makefile"
       ],
-      "status": "unvalidated-copy-for-7.4",
-      "validation": "not re-validated for 7.4-rc4"
+      "status": "applies-clean-on-7.4-rc4",
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "6d2df975fd3edbb1dedfe8e6093773da3ac580043fba4f493827c42317ed34fa"
     },
     {
       "patch": "206-kbuild-map-the-kernel-tree-for-external-modules.patch",
@@ -31,8 +33,11 @@
       "files": [
         "Makefile"
       ],
-      "status": "unvalidated-copy-for-7.4",
-      "validation": "not re-validated for 7.4-rc4"
+      "status": "applies-clean-on-7.4-rc4",
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "4c4f9c29ccbe7687efca04140bc7bf8b27a445e1f41c3cfae597f3088d9ad6c8",
+      "rebased_for": "7.4-rc4",
+      "rebase_note": "Linux 7.4 folded the prefix map into CFLAGS_PREFIX_MAP; the extmod mapping is emitted before the out-of-tree block."
     },
     {
       "patch": "240-remove-unsane-filenames-from-deps_initramfs-list.patch",
@@ -41,8 +46,9 @@
       "files": [
         "usr/Makefile"
       ],
-      "status": "unvalidated-copy-for-7.4",
-      "validation": "not re-validated for 7.4-rc4"
+      "status": "applies-clean-on-7.4-rc4",
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "1b832876e90da5f52964445ac4009458aa00a92c15d57caef9818d70e1057972"
     },
     {
       "patch": "250-kernel-fork-Increase-minimum-number-of-allowed-threa.patch",
@@ -51,8 +57,9 @@
       "files": [
         "kernel/fork.c"
       ],
-      "status": "unvalidated-copy-for-7.4",
-      "validation": "not re-validated for 7.4-rc4"
+      "status": "applies-clean-on-7.4-rc4",
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "96b4c71d9a0e02fc253d6131c4525be47d2da6aca65e6ffbd2af4bbd649a7976"
     },
     {
       "patch": "600-netfilter_conntrack_flush.patch",
@@ -61,8 +68,9 @@
       "files": [
         "net/netfilter/nf_conntrack_standalone.c"
       ],
-      "status": "unvalidated-copy-for-7.4",
-      "validation": "not re-validated for 7.4-rc4"
+      "status": "applies-clean-on-7.4-rc4",
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "3268b4203a072fc28c9f90d1f062520c6de9a8427c14ed1d3c8bc22720f97318"
     },
     {
       "patch": "630-packet_socket_type.patch",
@@ -73,8 +81,9 @@
         "net/packet/af_packet.c",
         "net/packet/internal.h"
       ],
-      "status": "unvalidated-copy-for-7.4",
-      "validation": "not re-validated for 7.4-rc4"
+      "status": "applies-clean-on-7.4-rc4",
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "2dd562839bd072086ae3f8e9356b437cbb7fbca9c350a95fc5539b1103874357"
     },
     {
       "patch": "655-increase_skb_pad.patch",
@@ -83,8 +92,9 @@
       "files": [
         "include/linux/skbuff.h"
       ],
-      "status": "unvalidated-copy-for-7.4",
-      "validation": "not re-validated for 7.4-rc4"
+      "status": "applies-clean-on-7.4-rc4",
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "343be1be80526c0bdb43a46ebdbdf4c624b6b527ea4d07a0f7cbbb299f45c11e"
     },
     {
       "patch": "670-ipv6-allow-rejecting-with-source-address-failed-policy.patch",
@@ -101,8 +111,9 @@
         "net/ipv6/ip6mr.c",
         "net/ipv6/route.c"
       ],
-      "status": "unvalidated-copy-for-7.4",
-      "validation": "not re-validated for 7.4-rc4"
+      "status": "applies-clean-on-7.4-rc4",
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "73166eed337d3dbcd934c1b94cfa25906565919a38219e2fdca31c21cf9c2268"
     },
     {
       "patch": "671-net-provide-defines-for-_POLICY_FAILED-until-all-cod.patch",
@@ -113,8 +124,9 @@
         "include/uapi/linux/icmpv6.h",
         "include/uapi/linux/rtnetlink.h"
       ],
-      "status": "unvalidated-copy-for-7.4",
-      "validation": "not re-validated for 7.4-rc4"
+      "status": "applies-clean-on-7.4-rc4",
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "e2716cbb274a543c106c35759c50d903af6d19edffb393006c383de27b7e6f07"
     },
     {
       "patch": "681-net-remove-NETIF_F_GSO_FRAGLIST-from-NETIF_F_GSO_SOF.patch",
@@ -131,8 +143,9 @@
         "net/mac80211/ieee80211_i.h",
         "net/openvswitch/vport-internal_dev.c"
       ],
-      "status": "unvalidated-copy-for-7.4",
-      "validation": "not re-validated for 7.4-rc4"
+      "status": "applies-clean-on-7.4-rc4",
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "1be92d347c1b1c23700a5e79df2717aedfcf270bf18799dc48c7798ab32fa105"
     },
     {
       "patch": "683-of_net-add-mac-address-to-of-tree.patch",
@@ -141,8 +154,9 @@
       "files": [
         "net/core/of_net.c"
       ],
-      "status": "unvalidated-copy-for-7.4",
-      "validation": "not re-validated for 7.4-rc4"
+      "status": "applies-clean-on-7.4-rc4",
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "6fe354dbf599f6b18e1c8112a1214d682781667e4e32da5849cbccff74b754b6"
     },
     {
       "patch": "700-netfilter-nft_flow_offload-handle-netdevice-events-f.patch",
@@ -152,8 +166,9 @@
         "net/netfilter/nf_flow_table_core.c",
         "net/netfilter/nft_flow_offload.c"
       ],
-      "status": "unvalidated-copy-for-7.4",
-      "validation": "not re-validated for 7.4-rc4"
+      "status": "applies-clean-on-7.4-rc4",
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "8c3dadfdeff5144e2a37187bb8171ad9531d576f9235681cf900061789944ebc"
     },
     {
       "patch": "701-netfilter-nf_tables-ignore-EOPNOTSUPP-on-flowtable-d.patch",
@@ -162,8 +177,9 @@
       "files": [
         "net/netfilter/nf_tables_api.c"
       ],
-      "status": "unvalidated-copy-for-7.4",
-      "validation": "not re-validated for 7.4-rc4"
+      "status": "applies-clean-on-7.4-rc4",
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "4ab50543287efb0c3e14e48124ec0baac2786c2a740722aeee71719ac7eb5e41"
     },
     {
       "patch": "792-wireguard-socket-fix-sticky-source-address-on-p2p.patch",
@@ -172,8 +188,9 @@
       "files": [
         "drivers/net/wireguard/socket.c"
       ],
-      "status": "unvalidated-copy-for-7.4",
-      "validation": "not re-validated for 7.4-rc4"
+      "status": "applies-clean-on-7.4-rc4",
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "9fd57f235543288c9d920cc14b387a975bcf38225cc068c054bbf30c13ca78bc"
     }
   ],
   "unresolved": [
@@ -1249,5 +1266,19 @@
   "series": "7.4",
   "kernel_version": "7.4-rc4",
   "copied_from": "kernel-ports/7.3",
-  "status": "mechanical-copy-of-7.3; NOT validated for 7.4-rc4"
+  "status": "mechanical-copy-of-7.3; NOT validated for 7.4-rc4",
+  "apply_check": {
+    "kernel": "7.4-rc4",
+    "ordered_apply": "62/62 patches applied with zero fuzz on vanilla 7.4-rc4",
+    "dropped": [
+      "100-compiler.h-only-include-asm-rwonce.h-for-kernel-code.patch"
+    ],
+    "rebased": [
+      "166-arm64-dts-rockchip-makefile-add-mangopi-m28c.patch",
+      "201-gen_init_cpio_portability.patch",
+      "206-kbuild-map-the-kernel-tree-for-external-modules.patch",
+      "721-net-add-packet-mangeling.patch"
+    ],
+    "method": "patch -p1 -f -N in a clean tree, pending -> hack -> rockchip"
+  }
 }

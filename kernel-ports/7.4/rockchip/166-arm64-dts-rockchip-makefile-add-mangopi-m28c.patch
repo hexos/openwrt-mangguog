@@ -1,17 +1,24 @@
 Subject: [PATCH] arm64: dts: rockchip: register MangoPi M28C devicetree
 
-Register the Widora MangoPi M28C (RK3528) board devicetree in the
-rockchip dts Makefile so that both the kernel build and `make dtbs_check`
-compile and validate it. The DTS itself is injected by
-scripts/apply-board-support.sh; without this Makefile entry it is never
-built and `dtbs_check` silently skips it.
+Register the Widora MangoPi M28C (RK3528) board devicetree in the rockchip dts
+Makefile so that both the kernel build and `make dtbs_check` compile and validate
+it. The DTS itself is injected by scripts/apply-board-support.sh; without this
+Makefile entry it is never built and `dtbs_check` silently skips it.
 
+Linux 7.4 already ships rk3528-mangopi-m28k.dtb, so the entry is inserted in
+front of it to keep the file alphabetical.
+
+Context rebased against vanilla 7.4-rc4.
+
+diff --git a/arch/arm64/boot/dts/rockchip/Makefile b/arch/arm64/boot/dts/rockchip/Makefile
+index 442d322a2..fb9feaabc 100644
 --- a/arch/arm64/boot/dts/rockchip/Makefile
 +++ b/arch/arm64/boot/dts/rockchip/Makefile
-@@ -92,5 +92,6 @@
+@@ -95,6 +95,7 @@ dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3399-vicharak-vaaman.dtb
+ dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3399pro-rock-pi-n10.dtb
  dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3528-armsom-sige1.dtb
  dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3528-hinlink-h28k.dtb
 +dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3528-mangopi-m28c.dtb
+ dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3528-mangopi-m28k.dtb
+ dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3528-nanopi-r28s.dtb
  dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3528-nanopi-zero2.dtb
- dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3528-radxa-e20c.dtb
- dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3528-rock-2a.dtb

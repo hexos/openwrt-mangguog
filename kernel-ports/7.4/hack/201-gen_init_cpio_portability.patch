@@ -1,10 +1,14 @@
-Subject: [PATCH] Linux 7.3: 201-gen_init_cpio_portability.patch
+Subject: [PATCH] Linux 7.4: 201-gen_init_cpio_portability.patch
 
-Context rebased against vanilla 7.3.6; preserve upstream code.
+Origin: OpenWrt generic/hack-6.18/201-gen_init_cpio_portability.patch
+Linux 7.4 moved the tool from usr/gen_init_cpio.c to scripts/gen_init_cpio.c;
+the portability edits are unchanged. Context rebased against vanilla 7.4-rc4.
 
---- a/usr/gen_init_cpio.c
-+++ b/usr/gen_init_cpio.c
-@@ -456,6 +456,7 @@
+diff --git a/scripts/gen_init_cpio.c b/scripts/gen_init_cpio.c
+index 0f0c61ec2..d593c50ba 100644
+--- a/scripts/gen_init_cpio.c
++++ b/scripts/gen_init_cpio.c
+@@ -456,6 +456,7 @@ static int cpio_mkfile(const char *name, const char *location,
  		    push_pad(namepadlen ? namepadlen : padlen(offset, 4)) < 0)
  			goto error;
  
@@ -12,7 +16,7 @@ Context rebased against vanilla 7.3.6; preserve upstream code.
  		if (size) {
  			this_read = copy_file_range(file, NULL, outfd, NULL, size, 0);
  			if (this_read > 0) {
-@@ -466,6 +467,7 @@
+@@ -466,6 +467,7 @@ static int cpio_mkfile(const char *name, const char *location,
  			}
  			/* short or failed copy falls back to read/write... */
  		}
@@ -20,7 +24,7 @@ Context rebased against vanilla 7.3.6; preserve upstream code.
  
  		while (size) {
  			unsigned char filebuf[65536];
-@@ -674,7 +676,11 @@
+@@ -674,7 +676,11 @@ int main (int argc, char *argv[])
  			break;
  		case 'o':
  			outfd = open(optarg,

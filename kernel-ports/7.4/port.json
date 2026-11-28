@@ -24,8 +24,10 @@
     "rockchip-manifest.json"
   ],
   "notes": [
-    "Patch set, configs and manifests are copied verbatim from kernel-ports/7.3, which was validated against Linux 7.3.6 only.",
-    "Mainline moves fast: expect rejects in hack/pending and a thermal-binding mismatch on every -rc until the port is rebased.",
+    "Patch set, configs and manifests start as a copy of kernel-ports/7.3 (validated against Linux 7.3.6 only).",
+    "Rebase status on 7.4-rc4: 62/62 patches apply cleanly in order after dropping the obsolete compiler.h rwonce patch and rebasing four patches (166, 201, 206, 721).",
+    "Local gate passed: `make ARCH=arm64 Image dtbs` builds vmlinux/Image and the M28C DTB from vanilla 7.4-rc4 + this patch set.",
+    "Still required before the build gate may open: OpenWrt-integrated kernel compile and dtbs_check.",
     "scripts/prepare-kernel-port.py fails closed while unresolved is non-empty, so the build gate stays shut on purpose."
   ],
   "status": "mechanical-copy-of-7.3; rebase+compile+dtbs_check required before use"

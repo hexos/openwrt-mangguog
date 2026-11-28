@@ -266,6 +266,38 @@ jobs:
             openwrt-ccache-${{ steps.resolve_ref.outputs.safe_ref }}-${{ inputs.profile }}-
             openwrt-ccache-${{ steps.resolve_ref.outputs.safe_ref }}-
 
+      - name: 预取 mainline -rc 内核源码到 dl/
+        # -rc 的 tarball 只有 git.kernel.org 的生成快照。该快照与 GitHub 镜像
+        # codeload 的 tag 归档字节完全一致（2026-11-28 实测 7.4-rc4 两边同为一个
+        # SHA256），所以优先走 codeload，失败或哈希不符再让 OpenWrt 回源 cgit。
+        run: |
+          set -eu
+          version=$(python3 -c 'import json; print(json.load(open("kernel-mainline.json"))["version"])')
+          sha=$(python3 -c 'import json; print(json.load(open("kernel-mainline.json"))["sha256"])')
+          case "$version" in
+            *-rc*) ;;
+            *) echo "非 -rc 版本（$version），跳过预取"; exit 0 ;;
+          esac
+          mkdir -p "$OPENWRT_DIR/dl"
+          file="$OPENWRT_DIR/dl/linux-$version.tar.gz"
+          if [ -f "$file" ] && echo "$sha  $file" | sha256sum -c - >/dev/null 2>&1; then
+            echo "dl 缓存命中：$file"
+            exit 0
+          fi
+          rm -f "$file" "$file.part"
+          if curl -fsSL --retry 3 --retry-delay 5 -o "$file.part" \
+               "https://codeload.github.com/torvalds/linux/tar.gz/refs/tags/v$version"; then
+            if echo "$sha  $file.part" | sha256sum -c - >/dev/null 2>&1; then
+              mv "$file.part" "$file"
+              echo "预取成功：$file ($(du -h "$file" | cut -f1))"
+            else
+              echo "::warning::codeload 归档与锁里的 SHA256 不一致，交给 OpenWrt 从 git.kernel.org 下载"
+              rm -f "$file.part"
+            fi
+          else
+            echo "::warning::codeload 预取失败，交给 OpenWrt 从 git.kernel.org 下载"
+          fi
+
       - name: 准备 feeds 和自定义软件包
         env:
           EXTRA_FEEDS: ${{ inputs.extra_feeds }}

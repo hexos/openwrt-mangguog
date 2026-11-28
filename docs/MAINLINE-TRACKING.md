@@ -87,4 +87,35 @@ mainline 大致每周换一次 `-rcN`：
 | 移植脚本 | `scripts/prepare-stable-kernel.py` | `scripts/prepare-kernel-port.py` |
 | 同步脚本 | `scripts/sync-kernel-stable.sh` | `scripts/sync-kernel-lock.sh` |
 | 定时工作流 | `update-kernel-stable.yml` | `update-kernel-mainline.yml` |
-| 移植集 | `kernel-ports/7.3`（已验证 7.3.6） | `kernel-ports/7.4`（机械复制，未验证） |
+| 移植集 | `kernel-ports/7.3`（已验证 7.3.6） | `kernel-ports/7.4`（已按 7.4-rc4 重做，等待 OpenWrt 集成验证） |
+
+## 8. `-rc` tarball 的下载问题与解法
+
+kernel.org 只给正式版发布 `sha256sums.asc`，`-rc` 的压缩包是 cgit **按需生成的快照**
+（`https://git.kernel.org/torvalds/t/linux-<ver>.tar.gz` → 302 到
+`.../snapshot/linux-<ver>.tar.gz`），没有官方校验文件，而且实测会因为缓存被清理而长时间不返回数据
+（2026-11-28 当天就出现过一次 `200` + 0 字节）。这会让 `make download` 卡到超时。
+
+两个应对都已落地：
+
+1. **哈希来源**：解析器流式下载快照算 SHA256，算法与结果写进 `kernel-mainline.json`，
+   版本不变时用 `--reuse` 复用，不会每天重下 250MB。
+2. **下载加速**：实测 GitHub 的 `codeload` tag 归档与 cgit 快照**字节完全一致**
+   （7.4-rc4 两边同为 `9f13091e6dd2d3576ad86e0c42ffa76b9993805a3f3a00f06981b242ea48aef9`，
+   274,538,718 字节），所以 `build-openwrt.yml` 和 `validate-kernel-7.4.yml` 都会先尝试从
+   `https://codeload.github.com/torvalds/linux/tar.gz/refs/tags/v<ver>` 预取到 `dl/`，
+   **并逐个用锁里的 SHA256 校验**；校验不过就删掉、让 OpenWrt 回源 cgit。既快又不放低信任标准。
+
+## 9. 7.4-rc4 移植记录（2026-11-28）
+
+| 项 | 结果 |
+| --- | --- |
+| 有序应用 | 62/62，零 fuzz（`pending` → `hack` → `rockchip`） |
+| 移除 | `100-compiler.h-only-include-asm-rwonce.h-for-kernel-code.patch`（7.4 的 `compiler.h` 不再包含 `asm/rwonce.h`，问题本身消失） |
+| 重做 | `166`（7.4 已有 `rk3528-mangopi-m28k.dtb`，插入位置改到它前面）、`201`（`usr/gen_init_cpio.c` → `scripts/gen_init_cpio.c`）、`206`（7.4 把 prefix map 收进 `CFLAGS_PREFIX_MAP`）、`721`（`skbuff.c` 的 include 锚点被 `kunit/visibility.h` 挤开） |
+| 编译 | `make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- Image dtbs` 与 `modules` 均 rc=0（x86 主机 + GCC 13.3，约 3 分钟） |
+| DTS | `rk3528-mangopi-m28c.dtb` 编译通过；`dtbs_check`（`make -C arch/arm64/boot/dts CHECK_DTBS=y W=1 rockchip/rk3528-mangopi-m28c.dtb`）rc=0，仅剩 `rk3528.dtsi` 的 `/soc` unit-name 上游 W=1 告警 |
+| binding | `dt_binding_check` 对 `rockchip-thermal.yaml`、`arm/rockchip.yaml`、`gpio-export.yaml` 全部 rc=0（dtschema 2026.9） |
+
+本地复现这套门禁需要：`gcc-aarch64-linux-gnu`、`dwarves`、`device-tree-compiler`、`bc`、`libelf-dev`，
+以及装在虚拟环境里的 `dtschema`（Ubuntu 24.04 的系统 `jsonschema` 是 Debian 包的，pip 直接装会冲突）。

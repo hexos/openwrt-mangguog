@@ -68,15 +68,22 @@
 OpenWrt 上游 `include/kernel.mk` 原生支持 `-rc`：`LINUX_VERSION` 含 `-rc` 时自动改用
 `git.kernel.org/torvalds/t` 和 `.tar.gz`，所以移植集里写 `LINUX_VERSION-7.4 = -rc4` 就够了。
 
-**重要：7.4 移植集尚未验证，当前构建会有意失败关闭。** `kernel-ports/7.4/` 是
-`kernel-ports/7.3/`（唯一验证过的移植集，针对 7.3.6）的**机械复制**：补丁、config、manifest 原样搬过来，
-`port.json` 的 `validated` 全为 `false`、`unresolved` 写明原因；manifest 里每条 7.3 的结论都改名为
-`validation_7_3_baseline`，不会被误读成 7.4 的证据。`scripts/prepare-kernel-port.py` 在 `unresolved`
-非空或 `kernel_compile` / `dtbs_check` 不为 true 时直接失败，不会静默沿用 7.3，也不跳过冲突。
+**7.4-rc4 移植进度：补丁已重做，门禁仍未打开。** `kernel-ports/7.4/` 起点是
+`kernel-ports/7.3/`（唯一完整验证过的移植集，针对 7.3.6）的机械复制，现已按 7.4-rc4 重做：
 
-把 7.4 变成可构建状态的唯一合法路径：跑 `.github/workflows/validate-kernel-7.4.yml`（只编译工具链和内核，
-不发布固件）；内核编译与 `dtbs_check` 都通过后，再清空 `kernel-ports/7.4/port.json` 的 `unresolved`、
-把 `validated` 置真。mainline 大约每周换一次版本，换系列（7.4 → 7.5）时没有 `kernel-ports/<series>` 目录，
+- 62/62 个 pending/hack/rockchip 补丁在 vanilla 7.4-rc4 上按序、零 fuzz 应用；
+  其中 `100-compiler.h-only-include-asm-rwonce.h` 在 7.4 已失效被移除（`compiler.h` 不再包含
+  `asm/rwonce.h`），166/201/206/721 四个补丁按上游改动重做。
+- 本地门禁（x86 主机 + `aarch64-linux-gnu-gcc` 13.3）：`make Image dtbs` 与 `make modules` 均通过，
+  M28C 的 `rk3528-mangopi-m28c.dtb` 编译成功。
+- `dtbs_check` 针对 M28C dtb 通过（只剩 `rk3528.dtsi` 里 `/soc` 缺 unit name 这条上游 W=1 告警），
+  移植集新增/改动的三个 binding（`rockchip-thermal.yaml`、`arm/rockchip.yaml`、`gpio-export.yaml`）
+  在 dtschema 2026.9 下 `dt_binding_check` 全部通过。
+
+`port.json` 的 `validated` 仍为 `false`、`unresolved` 仍写明原因，所以完整固件构建**依旧失败关闭**：
+本地编译不等于 OpenWrt 集成通过。放行路径是跑 `.github/workflows/validate-kernel-7.4.yml`（只编工具链和内核，
+不发布固件）；它的内核编译与 `dtbs_check` 都通过后，再清空 `unresolved`、把 `validated` 置真。
+mainline 大约每周换一次版本，换系列（7.4 → 7.5）时没有 `kernel-ports/<series>` 目录，
 解析器直接拒绝，构建立刻失败关闭，不会回退旧系列。
 
 M28C 板级 DTS 仍按以下顺序选取：

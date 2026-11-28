@@ -59,9 +59,12 @@
       "original_status": "forward-clean",
       "original_action": "keep",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file usr/gen_init_cpio.c\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "08097173ce5bdc91d199e2acb6ea02baa6df4b9099212885de1903cc35825ee1",
+      "rebased_for": "7.4-rc4",
+      "rebase_note": "Linux 7.4 moved the tool from usr/gen_init_cpio.c to scripts/gen_init_cpio.c; edits unchanged."
     },
     {
       "stage": "hack",
@@ -117,9 +120,10 @@
       "original_status": "needs-rebase-or-dependency",
       "original_action": "keep-rebased",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file include/linux/module.h\nchecking file include/linux/moduleparam.h\nchecking file kernel/module/Kconfig\nchecking file kernel/module/main.c\nchecking file scripts/mod/modpost.c\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "9b9b8e9f9a7aa888c6146e9ec7449753ff1f44381b717583243d7c79b4d61e74"
     },
     {
       "stage": "hack",
@@ -137,9 +141,10 @@
       "original_status": "forward-clean",
       "original_action": "keep",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file scripts/kconfig/conf.c\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "9ce3451a8dad7205712ae68d38bee7ec91e1feb9b1c3e72661e9c8199eb0fd00"
     },
     {
       "stage": "hack",
@@ -197,9 +202,10 @@
       "original_status": "forward-clean",
       "original_action": "keep",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file include/uapi/linux/spi/spidev.h\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "679905d0bc2f4544fd69351cb5a1d97603a27eabd5a9beb8e9d1c9aa42d430b7"
     },
     {
       "stage": "hack",
@@ -218,9 +224,10 @@
       "original_status": "forward-clean",
       "original_action": "keep",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file lib/decompress.c\nchecking file scripts/Makefile.lib\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "154aeced6ecee4bf07265e1ecf5387d636c55201858d463f9e44319b3ea1436f"
     },
     {
       "stage": "hack",
@@ -237,9 +244,10 @@
       "original_status": "forward-clean",
       "original_action": "keep",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file net/ipv4/Kconfig\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "ba6a7f3ea28cd1d0b6c32984a6bede1cec823019ec3be00196fed062fb40a0a6"
     },
     {
       "stage": "hack",
@@ -294,9 +302,10 @@
       "original_status": "needs-rebase-or-dependency",
       "original_action": "keep-rebased",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file crypto/Kconfig\nchecking file drivers/bcma/Kconfig\nchecking file drivers/ssb/Kconfig\nchecking file lib/Kconfig\nchecking file net/netfilter/Kconfig\nchecking file sound/core/Kconfig\nchecking file net/Kconfig\nchecking file lib/crc/Kconfig\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "4e7560e23c33c34beb6631f4869693a85c92e1f283a5d4cb7d6c472723ffcaa3"
     },
     {
       "stage": "hack",
@@ -341,9 +350,10 @@
       "original_status": "needs-rebase-or-dependency",
       "original_action": "keep-rebased",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file drivers/base/regmap/Kconfig\nchecking file drivers/base/regmap/Makefile\nchecking file drivers/base/regmap/regmap.c\nchecking file include/linux/regmap.h\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "be225fe5053add19866e9267d105bf140c227a61b9038a58a0ae464bbd1b3fa0"
     },
     {
       "stage": "hack",
@@ -379,9 +389,10 @@
       "original_status": "needs-rebase-or-dependency",
       "original_action": "keep-rebased",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file lib/crypto/Kconfig\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "f4a32750c826adf7a068c5d8d6763c071bd86d3c8490e26d25d6e964e8b33980"
     },
     {
       "stage": "hack",
@@ -405,9 +416,10 @@
       "original_status": "needs-rebase-or-dependency",
       "original_action": "keep-rebased",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file include/linux/rfkill.h\nchecking file net/Makefile\nchecking file net/rfkill/Kconfig\nchecking file net/rfkill/Makefile\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "c6d027c938475ef98f6bc91058164260e87bf6fbc8a63df3a9083362a441c5ca"
     },
     {
       "stage": "hack",
@@ -517,9 +529,10 @@
       "original_status": "needs-rebase-or-dependency",
       "original_action": "keep-rebased",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file drivers/mtd/mtd_blkdevs.c\nchecking file drivers/mtd/mtdcore.c\nchecking file include/linux/mtd/blktrans.h\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "fbf0d5197ca0d95b21b0c3a1d928b43c50d89c82c13d9a04593b013a7ddf196d"
     },
     {
       "stage": "hack",
@@ -536,9 +549,10 @@
       "original_status": "forward-clean",
       "original_action": "keep",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file drivers/mtd/mtdcore.c\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "a75580499d62210bab3eaf709a5c24f7356f01e84b693fc1e25b35bb4ffef34a"
     },
     {
       "stage": "hack",
@@ -558,9 +572,10 @@
       "original_status": "forward-clean",
       "original_action": "keep",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file drivers/mtd/parsers/cmdlinepart.c\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "94264e63311c8e5142473745ed34c002ae5ed264f7611a57e8e645754b3829f6"
     },
     {
       "stage": "hack",
@@ -604,9 +619,10 @@
       "original_status": "needs-rebase-or-dependency",
       "original_action": "keep-rebased",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file block/partitions/core.c\nchecking file drivers/mmc/core/bus.c\nchecking file drivers/mmc/core/block.c\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "79f0ce3a6b3844d4465fb1aa382b7a5fc3bbdb346ed50260828a6aa7cd9b45db"
     },
     {
       "stage": "hack",
@@ -623,9 +639,10 @@
       "original_status": "forward-clean",
       "original_action": "keep",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file include/linux/netdev_features.h\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "19ef0e3de06b8f83bc02c9b71a094052b95b2d2991b7adccfff614eddf1f2003"
     },
     {
       "stage": "hack",
@@ -643,9 +660,10 @@
       "original_status": "forward-clean",
       "original_action": "keep",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file net/core/page_pool.c\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "b658fc4cbab8973dd2d7cd90339af0c30f2004c1b07e264b0e79c572d61b3b09"
     },
     {
       "stage": "hack",
@@ -669,9 +687,10 @@
       "original_status": "forward-clean",
       "original_action": "keep",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file include/uapi/linux/netfilter/xt_connmark.h\nchecking file net/netfilter/xt_connmark.c\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "11693d11b3e16bc5847866860b9f6262cbcbcbe694bb4aff9d0c352eba1f8e4f"
     },
     {
       "stage": "hack",
@@ -699,9 +718,10 @@
       "original_status": "forward-clean",
       "original_action": "keep",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file include/net/netfilter/nf_flow_table.h\nchecking file include/uapi/linux/netfilter/xt_FLOWOFFLOAD.h\nchecking file net/netfilter/Kconfig\nchecking file net/netfilter/Makefile\nchecking file net/netfilter/nf_flow_table_core.c\nchecking file net/netfilter/xt_FLOWOFFLOAD.c\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "6efba9fc7a0f144eae9d7694129f64cb8b9487950abc4e80f00787e36452c95b"
     },
     {
       "stage": "hack",
@@ -718,9 +738,10 @@
       "original_status": "needs-rebase-or-dependency",
       "original_action": "keep-rebased",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file include/linux/netdevice.h\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "57e0b7d42c657d17fc93e568145a101bdff8cf429cbe8805311a774e3c36c97d"
     },
     {
       "stage": "hack",
@@ -737,9 +758,10 @@
       "original_status": "forward-clean",
       "original_action": "keep",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file net/sched/sch_fq_codel.c\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "3501b0d24776e0f0ce651ee0ea6c84315bd9769fe7abd69e24bb244884ddc9e2"
     },
     {
       "stage": "hack",
@@ -756,9 +778,10 @@
       "original_status": "forward-clean",
       "original_action": "keep",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file net/netfilter/nf_conntrack_core.c\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "6f67905328e16b689ec3a6c345342bdc2e7900583e763904c7d4aff09465e2f0"
     },
     {
       "stage": "hack",
@@ -854,9 +877,12 @@
       "original_status": "needs-rebase-or-dependency",
       "original_action": "keep-rebased",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file include/linux/netdevice.h\nchecking file include/linux/skbuff.h\nchecking file net/Kconfig\nchecking file net/core/dev.c\nchecking file net/core/skbuff.c\nchecking file net/ethernet/eth.c\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "3fc8cd9f6a690c1fd50e21656026d28068625006917c6918c5d2835ae67212d8",
+      "rebased_for": "7.4-rc4",
+      "rebase_note": "Linux 7.4 added #include <kunit/visibility.h> after <linux/crc32.h>; only that hunk anchor changed."
     },
     {
       "stage": "hack",
@@ -996,9 +1022,10 @@
       "original_status": "forward-clean",
       "original_action": "keep",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file drivers/net/phy/motorcomm.c\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "76a3369a8b3f73570dd767c5780e7e47d348af520a11a3dc959c66563fd74ea2"
     },
     {
       "stage": "hack",
@@ -1019,9 +1046,10 @@
       "original_status": "needs-rebase-or-dependency",
       "original_action": "keep-rebased",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file drivers/net/usb/r8152.c\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "7f00da88b810fff620420c07ac16bb983101f39b195dfec0fd325cc4f573270f"
     },
     {
       "stage": "hack",
@@ -1036,9 +1064,10 @@
       "original_status": "forward-clean",
       "original_action": "keep",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file Documentation/devicetree/bindings/net/realtek,rtl8152.yaml\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "fec197ce2ec49a99012aa12685a885b25ab9b391d886bda64c8f2a5b4550e3bb"
     },
     {
       "stage": "hack",
@@ -1102,9 +1131,10 @@
       "original_status": "needs-rebase-or-dependency",
       "original_action": "keep-rebased",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file drivers/net/usb/qmi_wwan.c\nchecking file drivers/usb/serial/option.c\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "4c7bd1a62680a849d32cd3dbd990f45e13d0a8e4b7e1f3dd52254be0e675ed59"
     },
     {
       "stage": "hack",
@@ -1122,9 +1152,10 @@
       "original_status": "needs-rebase-or-dependency",
       "original_action": "keep-rebased",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file drivers/net/usb/rndis_host.c\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "f1b7b9b6555bb343dccabc87f9479f5bfc866a6332e2cd0cf3e6d08068f16b96"
     },
     {
       "stage": "hack",
@@ -1142,9 +1173,10 @@
       "original_status": "forward-clean",
       "original_action": "keep",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file drivers/net/phy/phy_device.c\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "cd9a172bae85212d065e3ebc652db4253350b53395cee03757403113bfd62a1a"
     },
     {
       "stage": "hack",
@@ -1189,9 +1221,10 @@
       "original_status": "forward-clean",
       "original_action": "keep",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file drivers/gpio/gpiolib-of.c\nchecking file include/linux/gpio/consumer.h\nchecking file drivers/gpio/gpiolib-sysfs.c\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "24a6b290550af0d78be3b46c439002b5e91c5fd1a7e3537f2be92c6fabe6bd51"
     },
     {
       "stage": "hack",
@@ -1209,9 +1242,10 @@
       "original_status": "forward-clean",
       "original_action": "keep",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file drivers/nvmem/layouts/u-boot-env.c\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "56aad6742224b71b8296d32fe91ec35c39bbefd1bd0c2868387b4e95b9a0f2f6"
     },
     {
       "stage": "hack",
@@ -1267,9 +1301,10 @@
       "original_status": "forward-clean",
       "original_action": "keep",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file drivers/leds/trigger/Kconfig\nchecking file drivers/leds/trigger/Makefile\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "e121844509dbc80c48391af3e4be55f1972b88aa52cd948e50d0779d5f817a4f"
     },
     {
       "stage": "hack",
@@ -1440,9 +1475,10 @@
       "original_status": "forward-clean",
       "original_action": "keep",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file include/linux/kobject.h\nchecking file lib/kobject_uevent.c\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "25c52e914c908545d1364055e34a7b4ccf66b52d11bd25cda92e6d4f943f655a"
     },
     {
       "stage": "hack",
@@ -1459,9 +1495,10 @@
       "original_status": "forward-clean",
       "original_action": "keep",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file drivers/of/fdt.c\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "89c7a23961cc6d550c32d8c89365a032530562de8f4cbef27eb8e80989b2d829"
     },
     {
       "stage": "hack",
@@ -1509,9 +1546,10 @@
       "original_status": "forward-clean",
       "original_action": "keep",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file drivers/base/core.c\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "88dc46aed55f89cc7dccb3ccc64a7b8c98a16b59dcbccd1bce2755ecbffa4978"
     },
     {
       "stage": "hack",
@@ -1528,9 +1566,10 @@
       "original_status": "needs-rebase-or-dependency",
       "original_action": "keep-rebased",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file scripts/Makefile.vmlinux\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "afd37727d8918c4dd29f55f6c6c710c1b682f627d044794d674ab50d31244e67"
     },
     {
       "stage": "hack",
@@ -1550,9 +1589,10 @@
       "original_status": "forward-clean",
       "original_action": "keep",
       "copied_from_status": "validated-individual-dry-run",
-      "status": "unvalidated-copy-for-7.4",
+      "status": "applies-clean-on-7.4-rc4",
       "validation_7_3_baseline": "checking file include/net/ipv6.h\nchecking file net/ipv4/tcp_input.c\n",
-      "validation": "not re-validated for 7.4-rc4"
+      "validation": "ordered `patch -p1` application on vanilla Linux 7.4-rc4 succeeded; compile/schema evidence is tracked separately",
+      "port_sha256": "0ff761e6eaf7c7671139e33f7c0202f62f531a9a86e98ceca2a9ab619fcab264"
     },
     {
       "stage": "hack",
@@ -1643,5 +1683,19 @@
   "combined_ordered_patch_count": 55,
   "series": "7.4",
   "kernel_version": "7.4-rc4",
-  "copied_from": "kernel-ports/7.3"
+  "copied_from": "kernel-ports/7.3",
+  "apply_check": {
+    "kernel": "7.4-rc4",
+    "ordered_apply": "62/62 patches applied with zero fuzz on vanilla 7.4-rc4",
+    "dropped": [
+      "100-compiler.h-only-include-asm-rwonce.h-for-kernel-code.patch"
+    ],
+    "rebased": [
+      "166-arm64-dts-rockchip-makefile-add-mangopi-m28c.patch",
+      "201-gen_init_cpio_portability.patch",
+      "206-kbuild-map-the-kernel-tree-for-external-modules.patch",
+      "721-net-add-packet-mangeling.patch"
+    ],
+    "method": "patch -p1 -f -N in a clean tree, pending -> hack -> rockchip"
+  }
 }

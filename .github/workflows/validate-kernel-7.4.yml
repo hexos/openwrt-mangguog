@@ -49,6 +49,46 @@ jobs:
           git -C "$OPENWRT_DIR" checkout --detach FETCH_HEAD
           test "$(git -C "$OPENWRT_DIR" rev-parse HEAD)" = "$OPENWRT_REF"
 
+      - name: 恢复 dl 缓存
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.OPENWRT_DIR }}/dl
+          key: validate-dl-${{ hashFiles('kernel-mainline.json') }}
+          restore-keys: |
+            validate-dl-
+
+      - name: 预取 mainline -rc 内核源码到 dl/
+        # -rc 的 tarball 只有 git.kernel.org 的生成快照。该快照与 GitHub 镜像
+        # codeload 的 tag 归档字节完全一致（2026-11-28 实测 7.4-rc4 两边同为一个
+        # SHA256），所以优先走 codeload，失败或哈希不符再让 OpenWrt 回源 cgit。
+        run: |
+          set -eu
+          version=$(python3 -c 'import json; print(json.load(open("kernel-mainline.json"))["version"])')
+          sha=$(python3 -c 'import json; print(json.load(open("kernel-mainline.json"))["sha256"])')
+          case "$version" in
+            *-rc*) ;;
+            *) echo "非 -rc 版本（$version），跳过预取"; exit 0 ;;
+          esac
+          mkdir -p "$OPENWRT_DIR/dl"
+          file="$OPENWRT_DIR/dl/linux-$version.tar.gz"
+          if [ -f "$file" ] && echo "$sha  $file" | sha256sum -c - >/dev/null 2>&1; then
+            echo "dl 缓存命中：$file"
+            exit 0
+          fi
+          rm -f "$file" "$file.part"
+          if curl -fsSL --retry 3 --retry-delay 5 -o "$file.part" \
+               "https://codeload.github.com/torvalds/linux/tar.gz/refs/tags/v$version"; then
+            if echo "$sha  $file.part" | sha256sum -c - >/dev/null 2>&1; then
+              mv "$file.part" "$file"
+              echo "预取成功：$file ($(du -h "$file" | cut -f1))"
+            else
+              echo "::warning::codeload 归档与锁里的 SHA256 不一致，交给 OpenWrt 从 git.kernel.org 下载"
+              rm -f "$file.part"
+            fi
+          else
+            echo "::warning::codeload 预取失败，交给 OpenWrt 从 git.kernel.org 下载"
+          fi
+
       - name: Install the 7.4 candidate port into the experiment tree
         run: |
           set -eu
@@ -121,7 +161,15 @@ jobs:
           cd "$KERNEL_DIR"
           export ARCH=arm64
           make olddefconfig
-          make dtbs_check CHECK_DTBS=y
+          # 只校验 M28C 自己的 dtb，以及移植集新增/修改的 binding。
+          # 全树 dtbs_check 会连带其他板子在 -rc 版本上的历史告警，与本移植无关，
+          # 而且耗时是这里的几十倍。
+          make -C arch/arm64/boot/dts CHECK_DTBS=y W=1 rockchip/rk3528-mangopi-m28c.dtb
+          for yaml in Documentation/devicetree/bindings/thermal/rockchip-thermal.yaml \
+                      Documentation/devicetree/bindings/arm/rockchip.yaml \
+                      Documentation/devicetree/bindings/gpio/gpio-export.yaml; do
+            make dt_binding_check DT_SCHEMA_FILES="$yaml"
+          done
 
       - name: Upload kernel diagnostics
         if: failure()
