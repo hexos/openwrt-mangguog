@@ -1,0 +1,35 @@
+Subject: [PATCH] Linux 7.3: 201-gen_init_cpio_portability.patch
+
+Context rebased against vanilla 7.3.6; preserve upstream code.
+
+--- a/usr/gen_init_cpio.c
++++ b/usr/gen_init_cpio.c
+@@ -456,6 +456,7 @@
+ 		    push_pad(namepadlen ? namepadlen : padlen(offset, 4)) < 0)
+ 			goto error;
+ 
++#ifdef __linux__
+ 		if (size) {
+ 			this_read = copy_file_range(file, NULL, outfd, NULL, size, 0);
+ 			if (this_read > 0) {
+@@ -466,6 +467,7 @@
+ 			}
+ 			/* short or failed copy falls back to read/write... */
+ 		}
++#endif
+ 
+ 		while (size) {
+ 			unsigned char filebuf[65536];
+@@ -674,7 +676,11 @@
+ 			break;
+ 		case 'o':
+ 			outfd = open(optarg,
+-				     O_WRONLY | O_CREAT | O_LARGEFILE | O_TRUNC,
++				     O_WRONLY | O_CREAT | O_TRUNC
++#ifdef O_LARGEFILE
++					     | O_LARGEFILE
++#endif
++				     ,
+ 				     0600);
+ 			if (outfd < 0) {
+ 				fprintf(stderr, "failed to open %s\n", optarg);

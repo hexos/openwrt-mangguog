@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "kernel_version": "7.4-rc4",
+  "scope": "M28C RK3528 thermal dependencies only; original OpenWrt 161-01/02/03",
+  "source_tree": "kernel-ports/7.3 (lab-baseline/linux-7.3.6/vanilla) — not re-extracted for 7.4-rc4",
+  "source_patches": "kernel-ports/7.3 (lab-baseline/linux-7.3.6/openwrt/target/linux/rockchip/patches-6.18)",
+  "patches": [
+    {
+      "file": "rockchip/161-01-thermal-rockchip-Change-to-use-bulk-clks.patch",
+      "source_sha256": "888dfb33068fb55c7409563880abdaf259674016d11c5373ed88b293ba42f84c",
+      "sha256": "39b8729969ef0efb7d7ece682d7d9c3c84c0c4dde7301e79331d05ec7c137022",
+      "target": "drivers/thermal/rockchip_thermal.c",
+      "target_before_sha256": "d98261d968ec9feabba06671fdf9c03aafacc8104ec5e1c9161e8331791a63c1",
+      "target_after_sha256": "84fdbb9cf4c59a059abde188e05573c32bb4023cb9161616c3f76affa47c76e6",
+      "rebases": [],
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "exact in-memory context replay and generated-diff round-trip passed",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "file": "rockchip/161-02-thermal-rockchip-Add-support-for-RK3528.patch",
+      "source_sha256": "0eeeefefbee18399ff485a063f19c4b1302b7b5eabedcde18f6ac6fdbf9ac9a2",
+      "sha256": "5d05780b081c1845a73eb7011be56ed231bd9f7f697784999f47ecbd5db1164c",
+      "target": "drivers/thermal/rockchip_thermal.c",
+      "target_before_sha256": "84fdbb9cf4c59a059abde188e05573c32bb4023cb9161616c3f76affa47c76e6",
+      "target_after_sha256": "66bf8fbcf92c52a8af6ad0d56f0711eb43553f520b45589b79e4d7e4754a68bc",
+      "rebases": [
+        "Set grf_required=true, matching 7.3 GRF-validation API and RK3528 analog initialization requirements."
+      ],
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "exact in-memory context replay and generated-diff round-trip passed",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "file": "rockchip/161-03-arm64-dts-rockchip-Add-TSADC-controller-for-RK3528.patch",
+      "source_sha256": "e3b022dc5f213aa33fbc0766344d468ea7795ff835b757c42f536661605624c6",
+      "sha256": "cd7c8b445ebb57bab211ae16ca28c3de9c8878b89a3ff1f57790fa34b0be5206",
+      "target": "arch/arm64/boot/dts/rockchip/rk3528.dtsi",
+      "target_before_sha256": "bece1f2c3002de07b604f8d6652c997ebe7c3caffa6ff151e3f9f1fc494d58d8",
+      "target_after_sha256": "c4fc806026312a7767983da533022d48af7d02365f59d4b00e1f48f816bc4ece",
+      "rebases": [
+        "Rebased cooling declaration exactly within cpu0 node.",
+        "Rebased cooling declaration exactly within cpu1 node.",
+        "Inserted TSADC before unique SARADC node; discarded obsolete preceding disabled-status context."
+      ],
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "exact in-memory context replay and generated-diff round-trip passed",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "file": "rockchip/162-dt-bindings-thermal-add-rk3528-tsadc.patch",
+      "sha256": "ac3906dd29057b45f23a2eb3273e12a4cc5643542f7df45492c6212f434cdaf5",
+      "target": "Documentation/devicetree/bindings/thermal/rockchip-thermal.yaml",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "zero-fuzz dry-run, dt-doc-validate and targeted dt-validate for thermal/rockchip against the official Linux 7.3.6 schema passed",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "file": "rockchip/163-dt-bindings-arm-rockchip-add-widora-mangopi-m28c.patch",
+      "sha256": "637768532939bb543f7bb8f321c29a2ec4d12abbfb1458471d9b1cbbf24cf328",
+      "target": "Documentation/devicetree/bindings/arm/rockchip.yaml",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "zero-fuzz dry-run against the extracted Linux 7.3.6 tree; dt-validate for arm/rockchip passed",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "file": "rockchip/164-dt-bindings-gpio-add-gpio-export.patch",
+      "sha256": "dfabe9c895236599c0ee12de186d90c6451128608549176d7ebc0eee4cf211db",
+      "target": "Documentation/devicetree/bindings/gpio/gpio-export.yaml",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "new-file binding; YAML syntax and dt-validate against the M28C DTB passed (exit 0)",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "file": "rockchip/165-dt-bindings-vendor-prefixes-add-gpio-export.patch",
+      "sha256": "5accd9d67a0aa461dc4ce14a602b19d906c89c11bf46cd3ade44d9dfb0483e03",
+      "target": "Documentation/devicetree/bindings/vendor-prefixes.yaml",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "zero-fuzz dry-run against the extracted Linux 7.3.6 tree; full dt-validate passed",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "file": "rockchip/166-arm64-dts-rockchip-makefile-add-mangopi-m28c.patch",
+      "sha256": "20e098b4003375678df4298d7d60100da7ccf951a025da552d56e32430136e36",
+      "target": "arch/arm64/boot/dts/rockchip/Makefile",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "zero-fuzz dry-run against linux-6.18.64 after applying patches-6.18/101 (H28K); inserts rk3528-mangopi-m28c.dtb between hinlink-h28k and nanopi-zero2 so dtbs_check actually builds/validates the M28C board",
+      "validation": "not re-validated for 7.4-rc4"
+    }
+  ],
+  "excluded": [
+    {
+      "feature": "RK3528 OTP and tsadc_trim",
+      "reason": "already in vanilla 7.3.6 (7.3 baseline; 7.4 not checked)"
+    },
+    {
+      "feature": "RK3528 USB/USB2 PHY/PCIe",
+      "reason": "already in vanilla 7.3.6 (7.3 baseline; 7.4 not checked)"
+    },
+    {
+      "feature": "GPIO export",
+      "reason": "generic hack agent owns this dependency"
+    },
+    {
+      "feature": "other boards and multimedia",
+      "reason": "outside minimal M28C scope"
+    }
+  ],
+  "unresolved": [
+    {
+      "patch": "*",
+      "reason": "kernel-ports/7.4/ is a mechanical copy of the reviewed kernel-ports/7.3 set; no 7.4-rc4 rebase, ordered-apply, compile or dtbs_check run exists yet"
+    }
+  ],
+  "limitations": [
+    "6 judgements are inherited from kernel-ports/7.3 (Linux 7.3.6): kernel compile and dtbs_check passed there, and M28C rk3528-mangopi-m28c.dtb was validated for that tree only.",
+    "Nothing in this directory has been re-validated against 7.4-rc4; hardware boot was never verified on real hardware for either series."
+  ],
+  "baseline_sha256": {
+    "drivers/thermal/rockchip_thermal.c": "d98261d968ec9feabba06671fdf9c03aafacc8104ec5e1c9161e8331791a63c1",
+    "arch/arm64/boot/dts/rockchip/rk3528.dtsi": "bece1f2c3002de07b604f8d6652c997ebe7c3caffa6ff151e3f9f1fc494d58d8"
+  },
+  "board_dts_sha256": "76e5916de5aaa83a4bbd77dc93b17ef79a8e9896856356eeeca06c8d6b89ebf1",
+  "support_checks": [
+    {
+      "file": "kernel-ports/7.3 (lab-baseline/linux-7.3.6/include/linux/clk.h)",
+      "sha256": "25efb2f3dd10ee6aab6c46fbc1d853cdbf42f48da383d24db97601c6a49f5812",
+      "symbols": [
+        "devm_clk_bulk_get_all_enabled",
+        "clk_bulk_enable",
+        "clk_bulk_disable"
+      ]
+    },
+    {
+      "file": "kernel-ports/7.3 (lab-baseline/linux-7.3.6/include/dt-bindings/clock/rockchip,rk3528-cru.h)",
+      "sha256": "5b3a99e5255d6ce6b265adb9e0294cc34c28f75bce48d59d9ffeed0f22511123",
+      "symbols": [
+        "CLK_TSADC_TSEN",
+        "CLK_TSADC",
+        "PCLK_TSADC"
+      ]
+    },
+    {
+      "file": "kernel-ports/7.3 (lab-baseline/linux-7.3.6/include/dt-bindings/reset/rockchip,rk3528-cru.h)",
+      "sha256": "7597b7add3e9ed9c3c06593ef870124379aa343c49bbe6badfd09d44b211be28",
+      "symbols": [
+        "SRST_P_TSADC",
+        "SRST_TSADC"
+      ]
+    }
+  ],
+  "status": "mechanical-copy-of-7.3; NOT validated for 7.4-rc4",
+  "resulting_source_sha256": {
+    "drivers/thermal/rockchip_thermal.c": "66bf8fbcf92c52a8af6ad0d56f0711eb43553f520b45589b79e4d7e4754a68bc",
+    "arch/arm64/boot/dts/rockchip/rk3528.dtsi": "c4fc806026312a7767983da533022d48af7d02365f59d4b00e1f48f816bc4ece"
+  },
+  "series": "7.4",
+  "copied_from": "kernel-ports/7.3"
+}

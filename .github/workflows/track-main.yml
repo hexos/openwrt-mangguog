@@ -1,0 +1,187 @@
+name: 跟踪 openwrt main 内核与板级漂移
+
+# 目的：openwrt/openwrt 的 main 分支随时可能换内核（6.18 -> 6.19 -> 7.0 …）、
+# 重排 rockchip 回移补丁、或改 U-Boot 版本。这些变化会让 M28C 板级支持（DTS/U-Boot）
+# 静默失效。本工作流按周自动跑一次“轻量漂移检测”：
+#
+#   1. 拉取 main（或手动指定 ref）
+#   2. 注入 M28C 板级支持
+#   3. 用最小配置 prepare 内核源码
+#   4. 校验 M28C DTS 引用的 &label 是否仍存在（check-dts-labels.sh）
+#   5. 可选：只编译 U-Boot 变体，验证 defconfig/DTS 链仍然可用
+#   6. 可选：完整编内核（关掉则最快，约几分钟）
+#
+# 失败即代表“需要更新 board/m28c/”：通常是在
+#   board/m28c/kernel/<新内核版本>/dts/  放一份修正后的 DTS 覆盖副本。
+
+on:
+  schedule:
+    # 每周一 02:00（Asia/Shanghai，UTC 周日 18:00）
+    - cron: "0 18 * * 0"
+  workflow_dispatch:
+    inputs:
+      openwrt_ref:
+        description: "OpenWrt 分支 / 标签 / 提交"
+        required: true
+        default: "main"
+        type: string
+      build_uboot:
+        description: "顺便编译 U-Boot 变体（验证 defconfig/DTS 链）"
+        required: true
+        default: true
+        type: boolean
+      build_kernel:
+        description: "顺便完整编译内核（最慢，但能发现驱动级问题）"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+env:
+  REPO_URL: https://github.com/openwrt/openwrt.git
+  OPENWRT_DIR: ${{ github.workspace }}/workdir/openwrt
+  PROJECT_DIR: ${{ github.workspace }}
+  TZ: Asia/Shanghai
+
+jobs:
+  drift:
+    name: 漂移检测
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+
+    steps:
+      - name: 拉取当前项目仓库
+        uses: actions/checkout@v4
+
+      - name: 安装编译依赖
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential clang flex bison g++ gawk gcc-multilib g++-multilib \
+            gettext git libncurses-dev libssl-dev python3 python3-setuptools \
+            python3-pyelftools rsync swig unzip zlib1g-dev file wget curl ccache \
+            libelf-dev dwarves zstd zip tar xz-utils jq bc
+          df -h
+
+      - name: 拉取 OpenWrt 源码
+        env:
+          OPENWRT_REF: ${{ inputs.openwrt_ref || 'main' }}
+        run: |
+          set -eu
+          ref="${OPENWRT_REF:-main}"
+          case "$ref" in
+            -*|*[!A-Za-z0-9._/-]*) echo "错误：非法 ref：$ref"; exit 1 ;;
+          esac
+          mkdir -p "$(dirname "$OPENWRT_DIR")"
+          git init "$OPENWRT_DIR"
+          cd "$OPENWRT_DIR"
+          git remote add origin "$REPO_URL"
+          git fetch --depth=1 origin "$ref"
+          git checkout --detach FETCH_HEAD
+          git log --oneline -1
+
+      - name: 同步并准备 kernel.org 最新 mainline
+        run: |
+          set -eu
+          python3 scripts/kernel-release.py resolve --output kernel-mainline.json --reuse kernel-mainline.json
+          # 漂移检测的目的是发现 OpenWrt main 与板级支持的变化，因此移植集尚未验证时
+          # 只告警并继续用 OpenWrt 自带内核；真正发布固件的构建仍然失败关闭。
+          if python3 scripts/prepare-kernel-port.py "$OPENWRT_DIR" --lock kernel-mainline.json; then
+            bash scripts/sync-kernel-lock.sh "$OPENWRT_DIR"
+          else
+            echo "::warning::kernel-mainline 移植集尚未验证通过，本次漂移检测使用 OpenWrt 自带内核"
+          fi
+
+      - name: 打印内核信息
+        run: |
+          set -eu
+          kernel_patchver="$(
+            awk -F ':=' '/^KERNEL_PATCHVER:=/ { gsub(/[[:space:]]/, "", $2); print $2; exit }' \
+              "$OPENWRT_DIR/target/linux/rockchip/Makefile"
+          )"
+          kernel_details="$OPENWRT_DIR/target/linux/generic/kernel-$kernel_patchver"
+          kernel_version=""
+          [ -f "$kernel_details" ] && kernel_version="$(
+            sed -n "s/^LINUX_VERSION-${kernel_patchver}[[:space:]]*=[[:space:]]*//p" "$kernel_details" | head -n 1
+          )"
+          uboot_version="$(sed -n 's/^PKG_VERSION:=//p' "$OPENWRT_DIR/package/boot/uboot-rockchip/Makefile" | head -n 1)"
+          echo "KERNEL_PATCHVER=$kernel_patchver"
+          echo "内核版本=${kernel_patchver}${kernel_version:-（未知）}"
+          echo "U-Boot 版本=$uboot_version"
+          {
+            echo "KERNEL_PATCHVER=$kernel_patchver"
+            echo "LINUX_VERSION=${kernel_patchver}${kernel_version}"
+            echo "UBOOT_VERSION=$uboot_version"
+          } >> "$GITHUB_ENV"
+          {
+            printf '## 漂移检测\n\n'
+            printf '| 项目 | 值 |\n'
+            printf '| --- | --- |\n'
+            printf '| 内核 | `%s` |\n' "${kernel_patchver}${kernel_version}"
+            printf '| U-Boot | `%s` |\n' "$uboot_version"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 注入 M28C 板级支持
+        run: |
+          set -eu
+          chmod +x scripts/*.sh
+          scripts/apply-board-support.sh "$OPENWRT_DIR"
+
+      - name: 生成最小 .config（只选目标/设备，不装软件包）
+        run: |
+          set -eu
+          cp profiles/m28c/target.config "$OPENWRT_DIR/.config"
+          cd "$OPENWRT_DIR"
+          make defconfig
+          device_symbol='CONFIG_TARGET_rockchip_armv8_DEVICE_widora_mangopi-m28c=y'
+          if ! grep -qx "$device_symbol" .config; then
+            echo "错误：make defconfig 后未选中 M28C 设备（$device_symbol）。"
+            exit 1
+          fi
+          echo "最小配置 OK：$(grep -E '^CONFIG_TARGET_PROFILE=' .config || true)"
+
+      - name: 构建工具链并真实编译内核（最可靠的漂移验证）
+        run: |
+          set -eu
+          cd "$OPENWRT_DIR"
+          # 不依赖 target/linux/prepare（CI 下可能是空操作），直接编译内核：
+          # prepare 会作为前置步骤执行，dtc 也会真正编译 DTS，能发现标签/属性层面的问题。
+          make tools/install -j"$(nproc)" || make tools/install -j1 V=s
+          make toolchain/install -j"$(nproc)" || make toolchain/install -j1 V=s
+          make target/linux/compile -j"$(nproc)" || make target/linux/compile -j1 V=s
+
+      - name: 校验 DTS 标签（此时内核树一定存在）
+        run: |
+          set -eu
+          cd "$PROJECT_DIR"
+          scripts/check-dts-labels.sh "$OPENWRT_DIR"
+
+      - name: 编译 U-Boot 变体
+        if: ${{ inputs.build_uboot || github.event_name == 'schedule' }}
+        run: |
+          set -eu
+          cd "$OPENWRT_DIR"
+          make package/boot/uboot-rockchip/compile -j"$(nproc)" || make package/boot/uboot-rockchip/compile -j1 V=s
+          find "$OPENWRT_DIR/bin" -name '*-u-boot-rockchip.bin' -o -name 'u-boot-rockchip.bin' | sort || true
+
+      - name: 完整编译内核
+        if: ${{ inputs.build_kernel }}
+        run: |
+          set -eu
+          cd "$OPENWRT_DIR"
+          make target/linux/compile -j"$(nproc)" || make target/linux/compile -j1 V=s
+
+      - name: 结果摘要
+        if: always()
+        run: |
+          set -eu
+          {
+            printf '\n| 结果 | 值 |\n| --- | --- |\n'
+            printf '| 状态 | `%s` |\n' "${{ job.status }}"
+            printf '| Kernel | `%s` |\n' "${LINUX_VERSION:-unknown}"
+            printf '| U-Boot | `%s` |\n' "${UBOOT_VERSION:-unknown}"
+            printf '\n如果失败：看 `check-dts-labels.sh` 输出的缺失 &label 清单，'
+            printf '在 `board/m28c/kernel/<新内核版本>/dts/` 放修正后的 DTS 覆盖副本即可，无需改动 `kernel/base`。\n'
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.conf text eol=lf
+*.config text eol=lf
+*.txt text eol=lf
+*.md text eol=lf
+# 补丁文件必须按字节原样保存：aic8800 的上游源码里有若干 CRLF 文件，
+# 对应 hunk 的上下文也必须是 CRLF（否则 patch 报 "different line endings"）。
+# 行尾自动转换会把它们改回 LF，所以在最后禁用 patch 文件的文本转换。
+*.patch -text

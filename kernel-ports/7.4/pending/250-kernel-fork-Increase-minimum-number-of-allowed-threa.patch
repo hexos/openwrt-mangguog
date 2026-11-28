@@ -1,0 +1,22 @@
+From: OpenWrt kernel port maintainers
+Subject: [PATCH] M28C Linux 7.3 port: 250-kernel-fork-Increase-minimum-number-of-allowed-threa.patch
+
+Origin: OpenWrt generic/pending-6.18/250-kernel-fork-Increase-minimum-number-of-allowed-threa.patch
+Method: full-context-exact-match. Regenerated against ordered Linux 7.3.6 candidate tree.
+Compilation and hardware behavior require separate validation.
+
+--- a/kernel/fork.c
++++ b/kernel/fork.c
+@@ -128,11 +128,11 @@
+ #include <kunit/visibility.h>
+ 
+ /*
+  * Minimum number of threads to boot the kernel
+  */
+-#define MIN_THREADS 20
++#define MIN_THREADS 600
+ 
+ /*
+  * Maximum number of threads
+  */
+ #define MAX_THREADS FUTEX_TID_MASK

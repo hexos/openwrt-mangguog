@@ -1,0 +1,13 @@
+Subject: [PATCH] dt-bindings: vendor-prefixes: add gpio-export
+
+--- a/Documentation/devicetree/bindings/vendor-prefixes.yaml
++++ b/Documentation/devicetree/bindings/vendor-prefixes.yaml
+@@ -702,6 +702,8 @@
+     description: Google, Inc.
+   "^goramo,.*":
+     description: Goramo Gorecki
++  "^gpio-export,.*":
++    description: OpenWrt gpio-export properties
+   "^gplus,.*":
+     description: GPLUS
+   "^graperain,.*":

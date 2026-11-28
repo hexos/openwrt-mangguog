@@ -1,0 +1,15 @@
+Subject: [PATCH] Linux 7.3: 249-udp-tunnel-selection.patch
+
+Context rebased against vanilla 7.3.6; preserve upstream code.
+
+--- a/net/ipv4/Kconfig
++++ b/net/ipv4/Kconfig
+@@ -314,7 +314,7 @@
+ 	  on top.
+ 
+ config NET_UDP_TUNNEL
+-	tristate
++	tristate "IP: UDP tunneling support"
+ 	select NET_IP_TUNNEL
+ 	default n
+ 

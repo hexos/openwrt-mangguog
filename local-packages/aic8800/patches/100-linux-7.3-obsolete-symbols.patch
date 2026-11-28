@@ -1,0 +1,233 @@
+Subject: [PATCH] aic8800: stop using symbols removed in Linux 7.3
+
+Linux 7.3 removed strncpy() from the kernel API. The aic8800 driver still
+calls it in 22 places, so the objects compile to an undefined symbol and the
+package fails at modpost:
+
+    ERROR: modpost: aic8800_fdrv/aic8800_fdrv.ko: symbol 'strncpy' undefined!
+
+Rename every call to aic8800_kstrncpy(), a static inline provided by
+files/compat-linux-7.3.h (passed with -include from the package Makefile).
+It keeps strncpy() semantics exactly: copy at most count bytes, pad the rest
+with NUL, and write no terminator when the source is longer.
+---
+--- a/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_msg_tx.c
++++ b/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_msg_tx.c
+@@ -4604,7 +4604,7 @@
+ 		return -ENOMEM;
+ 
+ 	/* Set parameters for the MM_DBG_TRIGGER_REQ message */
+-	strncpy(req->error, msg, sizeof(req->error));
++	aic8800_kstrncpy(req->error, msg, sizeof(req->error));
+ 
+ 	/* Send the MM_DBG_TRIGGER_REQ message to LMAC FW */
+ 	return rwnx_send_msg(rwnx_hw, req, 0, -1, NULL);
+--- a/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_platform.c
++++ b/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_platform.c
+@@ -1228,7 +1228,7 @@
+ 		p--;
+ 
+ 	p++;
+-	strncpy(val, dst, p -dst);
++	aic8800_kstrncpy(val, dst, p -dst);
+ 	val[p - dst] = 0;
+ 	return 0;
+ }
+@@ -2839,7 +2839,7 @@
+     if (c == '\0')
+         return 0;
+     j = (*Start) - 2;
+-    strncpy((char *)Out, (const char *)(In + i), j - i + 1);
++    aic8800_kstrncpy((char *)Out, (const char *)(In + i), j - i + 1);
+     return 1;
+ }
+ 
+@@ -3052,7 +3052,7 @@
+ 					goto exit;
+ 				}
+ 
+-				strncpy(reg_name[forCnt], szLine + i_cc, i - i_cc);
++				aic8800_kstrncpy(reg_name[forCnt], szLine + i_cc, i - i_cc);
+ 				reg_name[forCnt][i - i_cc] = '\0';
+ 				AICWFDBG(LOGINFO, "reg_name: %s\n", reg_name[forCnt]);
+ 
+--- a/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_fw_dump.c
++++ b/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_fw_dump.c
+@@ -532,7 +532,7 @@
+ 
+     BUILD_BUG_ON(sizeof(CONFIG_RWNX_UM_HELPER_DFLT) >=
+                  sizeof(rwnx_debugfs->helper_cmd));
+-    strncpy(rwnx_debugfs->helper_cmd,
++    aic8800_kstrncpy(rwnx_debugfs->helper_cmd,
+             CONFIG_RWNX_UM_HELPER_DFLT, sizeof(rwnx_debugfs->helper_cmd));
+     INIT_WORK(&rwnx_debugfs->helper_work, rwnx_um_helper_work);
+     DEBUGFS_ADD_FILE(um_helper, dir_drv, S_IWUSR | S_IRUSR);
+--- a/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_msg_tx.c
++++ b/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_msg_tx.c
+@@ -4849,7 +4849,7 @@
+         return -ENOMEM;
+ 
+     /* Set parameters for the MM_DBG_TRIGGER_REQ message */
+-    strncpy(req->error, msg, sizeof(req->error));
++    aic8800_kstrncpy(req->error, msg, sizeof(req->error));
+ 
+     /* Send the MM_DBG_TRIGGER_REQ message to LMAC FW */
+     return rwnx_send_msg(rwnx_hw, req, 0, -1, NULL);
+--- a/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_platform.c
++++ b/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_platform.c
+@@ -1147,7 +1147,7 @@
+ 
+ #define IHEX_READ8(_val, _cs) {                  \
+         hex_buff[2] = 0;                         \
+-        strncpy(hex_buff, src, 2);               \
++        aic8800_kstrncpy(hex_buff, src, 2);               \
+         if (kstrtou8(hex_buff, 16, &_val))       \
+             goto end;                            \
+         src += 2;                                \
+@@ -1157,7 +1157,7 @@
+ 
+ #define IHEX_READ16(_val) {                        \
+         hex_buff[4] = 0;                           \
+-        strncpy(hex_buff, src, 4);                 \
++        aic8800_kstrncpy(hex_buff, src, 4);                 \
+         if (kstrtou16(hex_buff, 16, &_val))        \
+             goto end;                              \
+         src += 4;                                  \
+@@ -1166,7 +1166,7 @@
+ 
+ #define IHEX_READ32(_val) {                              \
+         hex_buff[8] = 0;                                 \
+-        strncpy(hex_buff, src, 8);                       \
++        aic8800_kstrncpy(hex_buff, src, 8);                       \
+         if (kstrtouint(hex_buff, 16, &_val))             \
+             goto end;                                    \
+         src += 8;                                        \
+@@ -1177,7 +1177,7 @@
+ #define IHEX_READ32_PAD(_val, _nb) {                    \
+         memset(hex_buff, '0', 8);                       \
+         hex_buff[8] = 0;                                \
+-        strncpy(hex_buff, src, (2 * _nb));              \
++        aic8800_kstrncpy(hex_buff, src, (2 * _nb));              \
+         if (kstrtouint(hex_buff, 16, &_val))            \
+             goto end;                                   \
+         src += (2 * _nb);                               \
+@@ -3283,7 +3283,7 @@
+     if (c == '\0')
+         return 0;
+     j = (*Start) - 2;
+-    strncpy((char *)Out, (const char *)(In + i), j - i + 1);
++    aic8800_kstrncpy((char *)Out, (const char *)(In + i), j - i + 1);
+     return 1;
+ }
+ 
+@@ -3496,7 +3496,7 @@
+ 					goto exit;
+ 				}
+ 
+-				strncpy(reg_name[forCnt], szLine + i_cc, i - i_cc);
++				aic8800_kstrncpy(reg_name[forCnt], szLine + i_cc, i - i_cc);
+ 				reg_name[forCnt][i - i_cc] = '\0';
+ 				AICWFDBG(LOGINFO, "reg_name: %s\n", reg_name[forCnt]);
+ 
+--- a/src/PCIE/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_fw_dump.c
++++ b/src/PCIE/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_fw_dump.c
+@@ -537,7 +537,7 @@
+ 
+     BUILD_BUG_ON(sizeof(CONFIG_RWNX_UM_HELPER_DFLT) >=
+                  sizeof(rwnx_debugfs->helper_cmd));
+-    strncpy(rwnx_debugfs->helper_cmd,
++    aic8800_kstrncpy(rwnx_debugfs->helper_cmd,
+             CONFIG_RWNX_UM_HELPER_DFLT, sizeof(rwnx_debugfs->helper_cmd));
+     INIT_WORK(&rwnx_debugfs->helper_work, rwnx_um_helper_work);
+     DEBUGFS_ADD_FILE(um_helper, dir_drv, S_IWUSR | S_IRUSR);
+--- a/src/PCIE/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_msg_tx.c
++++ b/src/PCIE/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_msg_tx.c
+@@ -3663,7 +3663,7 @@
+ 		return -ENOMEM;
+ 
+ 	/* Set parameters for the MM_DBG_TRIGGER_REQ message */
+-	strncpy(req->error, msg, sizeof(req->error));
++	aic8800_kstrncpy(req->error, msg, sizeof(req->error));
+ 
+ 	/* Send the MM_DBG_TRIGGER_REQ message to LMAC FW */
+ 	return rwnx_send_msg(rwnx_hw, req, 0, -1, NULL);
+--- a/src/PCIE/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_platform.c
++++ b/src/PCIE/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_platform.c
+@@ -1264,7 +1264,7 @@
+ 		p--;
+ 
+ 	p++;
+-	strncpy(val, dst, p -dst);
++	aic8800_kstrncpy(val, dst, p -dst);
+ 	val[p - dst] = 0;
+ 	return 0;
+ }
+@@ -2764,7 +2764,7 @@
+     if (c == '\0')
+         return 0;
+     j = (*Start) - 2;
+-    strncpy((char *)Out, (const char *)(In + i), j - i + 1);
++    aic8800_kstrncpy((char *)Out, (const char *)(In + i), j - i + 1);
+     return 1;
+ }
+ 
+@@ -2976,7 +2976,7 @@
+ 					goto exit;
+ 				}
+ 
+-				strncpy(reg_name[forCnt], szLine + i_cc, i - i_cc);
++				aic8800_kstrncpy(reg_name[forCnt], szLine + i_cc, i - i_cc);
+ 				reg_name[forCnt][i - i_cc] = '\0';
+ 				AICWFDBG(LOGINFO, "reg_name: %s\n", reg_name[forCnt]);
+ 
+--- a/src/PCIE/driver_fw/driver/aic8800d80x2/aic8800_fdrv/rwnx_fw_dump.c
++++ b/src/PCIE/driver_fw/driver/aic8800d80x2/aic8800_fdrv/rwnx_fw_dump.c
+@@ -537,7 +537,7 @@
+ 
+     BUILD_BUG_ON(sizeof(CONFIG_RWNX_UM_HELPER_DFLT) >=
+                  sizeof(rwnx_debugfs->helper_cmd));
+-    strncpy(rwnx_debugfs->helper_cmd,
++    aic8800_kstrncpy(rwnx_debugfs->helper_cmd,
+             CONFIG_RWNX_UM_HELPER_DFLT, sizeof(rwnx_debugfs->helper_cmd));
+     INIT_WORK(&rwnx_debugfs->helper_work, rwnx_um_helper_work);
+     DEBUGFS_ADD_FILE(um_helper, dir_drv, S_IWUSR | S_IRUSR);
+--- a/src/PCIE/driver_fw/driver/aic8800d80x2/aic8800_fdrv/rwnx_msg_tx.c
++++ b/src/PCIE/driver_fw/driver/aic8800d80x2/aic8800_fdrv/rwnx_msg_tx.c
+@@ -4347,7 +4347,7 @@
+ 		return -ENOMEM;
+ 
+ 	/* Set parameters for the MM_DBG_TRIGGER_REQ message */
+-	strncpy(req->error, msg, sizeof(req->error));
++	aic8800_kstrncpy(req->error, msg, sizeof(req->error));
+ 
+ 	/* Send the MM_DBG_TRIGGER_REQ message to LMAC FW */
+ 	return rwnx_send_msg(rwnx_hw, req, 0, -1, NULL);
+--- a/src/PCIE/driver_fw/driver/aic8800d80x2/aic8800_fdrv/rwnx_platform.c
++++ b/src/PCIE/driver_fw/driver/aic8800d80x2/aic8800_fdrv/rwnx_platform.c
+@@ -1397,7 +1397,7 @@
+ 		p--;
+ 
+ 	p++;
+-	strncpy(val, dst, p -dst);
++	aic8800_kstrncpy(val, dst, p -dst);
+ 	val[p - dst] = 0;
+ 	return 0;
+ }
+@@ -3196,7 +3196,7 @@
+     if (c == '\0')
+         return 0;
+     j = (*Start) - 2;
+-    strncpy((char *)Out, (const char *)(In + i), j - i + 1);
++    aic8800_kstrncpy((char *)Out, (const char *)(In + i), j - i + 1);
+     return 1;
+ }
+ 
+@@ -3409,7 +3409,7 @@
+ 					goto exit;
+ 				}
+ 
+-				strncpy(reg_name[forCnt], szLine + i_cc, i - i_cc);
++				aic8800_kstrncpy(reg_name[forCnt], szLine + i_cc, i - i_cc);
+ 				reg_name[forCnt][i - i_cc] = '\0';
+ 				AICWFDBG(LOGINFO, "reg_name: %s\n", reg_name[forCnt]);
+ 

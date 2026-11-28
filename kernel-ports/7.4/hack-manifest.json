@@ -1,0 +1,1647 @@
+{
+  "version": "7.4-rc4",
+  "scope": "All 70 generic hack patches retained or explicitly unresolved; no architecture-dependent filtering silently used",
+  "caveat": "Historical per-patch survey from kernel-ports/7.3 (Linux 7.3.6) retained in copied_from_status / validation_7_3_baseline. Nothing here is a 7.4-rc4 result.",
+  "patches": [
+    {
+      "stage": "hack",
+      "patch": "200-tools_portability.patch",
+      "files": [
+        "tools/scripts/Makefile.include",
+        "tools/include/linux/types.h",
+        "tools/objtool/include/objtool/objtool.h",
+        "tools/include/asm-generic/bitops/fls.h",
+        "tools/lib/string.c",
+        "tools/arch/x86/include/asm/insn.h",
+        "tools/arch/x86/include/asm/orc_types.h",
+        "tools/include/linux/rbtree.h",
+        "tools/lib/subcmd/exec-cmd.c",
+        "tools/objtool/Makefile",
+        "tools/arch/x86/lib/insn.c"
+      ],
+      "action": "excluded",
+      "notes": [
+        "tools/include/linux/types.h: exact @@ -58,6 +58,7 @@ typedef unsigned long long\tullong;",
+        "tools/objtool/include/objtool/objtool.h: exact @@ -12,6 +12,7 @@",
+        "tools/include/asm-generic/bitops/fls.h: exact @@ -2,6 +2,8 @@",
+        "tools/include/asm-generic/bitops/fls.h: exact @@ -10,6 +12,7 @@",
+        "tools/lib/string.c: exact @@ -96,6 +96,7 @@ int strtobool(const char *s, bool *res)",
+        "tools/lib/string.c: exact @@ -114,6 +115,7 @@ size_t __weak strlcpy(char *dest, const",
+        "tools/arch/x86/include/asm/insn.h: exact @@ -7,7 +7,7 @@",
+        "tools/arch/x86/include/asm/orc_types.h: exact @@ -46,7 +46,17 @@",
+        "tools/include/linux/rbtree.h: exact @@ -18,7 +18,6 @@",
+        "tools/lib/subcmd/exec-cmd.c: exact @@ -12,7 +12,10 @@",
+        "tools/objtool/Makefile: exact @@ -42,6 +42,8 @@ OBJTOOL_LDFLAGS := $(LIBELF_LIBS) $(LIBS",
+        "tools/arch/x86/lib/insn.c: exact @@ -15,7 +15,11 @@"
+      ],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "macOS/x86 host portability only; production runner is Linux and target arm64",
+      "original_status": "needs-rebase-or-dependency",
+      "original_action": "unresolved",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "201-gen_init_cpio_portability.patch",
+      "files": [
+        "usr/gen_init_cpio.c"
+      ],
+      "action": "validated",
+      "notes": [
+        "usr/gen_init_cpio.c: exact @@ -456,6 +456,7 @@ static int cpio_mkfile(const char *name,",
+        "usr/gen_init_cpio.c: exact @@ -466,6 +467,7 @@ static int cpio_mkfile(const char *name,",
+        "usr/gen_init_cpio.c: exact @@ -674,7 +676,11 @@ int main (int argc, char *argv[])"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file usr/gen_init_cpio.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "202-objtool_portability.patch",
+      "files": [
+        "tools/objtool/builtin-check.c"
+      ],
+      "action": "excluded",
+      "notes": [
+        "tools/objtool/builtin-check.c: exact @@ -10,7 +10,9 @@",
+        "tools/objtool/builtin-check.c: exact @@ -187,12 +189,28 @@ static bool opts_valid(void)",
+        "tools/objtool/builtin-check.c: exact @@ -217,11 +235,33 @@ static int copy_file(const char *src, co"
+      ],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "Darwin objtool copy/reflink portability only; Linux host uses upstream code",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file tools/objtool/builtin-check.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "204-module_strip.patch",
+      "files": [
+        "include/linux/module.h",
+        "include/linux/moduleparam.h",
+        "kernel/module/Kconfig",
+        "kernel/module/main.c",
+        "scripts/mod/modpost.c"
+      ],
+      "action": "validated",
+      "notes": [
+        "include/linux/module.h: exact @@ -239,10 +239,10 @@ struct module_kobject *lookup_or_create_",
+        "include/linux/module.h: exact @@ -279,7 +279,9 @@ static typeof(name) __mod_device_table(t",
+        "include/linux/module.h: exact @@ -302,7 +304,7 @@ static typeof(name) __mod_device_table(t",
+        "include/linux/moduleparam.h: context-rebase @@ -24,6 +24,16 @@",
+        "include/linux/moduleparam.h: exact @@ -36,7 +46,7 @@",
+        "kernel/module/Kconfig: exact @@ -462,4 +462,11 @@ config MODULES_TREE_LOOKUP",
+        "kernel/module/main.c: exact @@ -1075,6 +1075,7 @@ const size_t modinfo_attrs_count = ARRAY",
+        "kernel/module/main.c: exact @@ -1086,6 +1087,7 @@ int try_to_force_load(struct module *mod",
+        "kernel/module/main.c: exact @@ -2591,9 +2593,11 @@ static void module_augment_kernel_taints",
+        "kernel/module/main.c: exact @@ -2607,6 +2611,7 @@ static int check_modinfo(struct module *",
+        "scripts/mod/modpost.c: exact @@ -1619,7 +1619,9 @@ static void read_symbols(const char *mod",
+        "scripts/mod/modpost.c: exact @@ -1841,7 +1843,9 @@ static void add_header(struct buffer *b,",
+        "scripts/mod/modpost.c: exact @@ -1855,11 +1859,13 @@ static void add_header(struct buffer *b,",
+        "scripts/mod/modpost.c: exact @@ -2013,11 +2019,13 @@ static void add_depends(struct buffer *b",
+        "scripts/mod/modpost.c: exact @@ -2118,12 +2126,14 @@ static void write_mod_c_file(struct modu"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "needs-rebase-or-dependency",
+      "original_action": "keep-rebased",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file include/linux/module.h\nchecking file include/linux/moduleparam.h\nchecking file kernel/module/Kconfig\nchecking file kernel/module/main.c\nchecking file scripts/mod/modpost.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "205-kconfig-abort-configuration-on-unset-symbol.patch",
+      "files": [
+        "scripts/kconfig/conf.c"
+      ],
+      "action": "validated",
+      "notes": [
+        "scripts/kconfig/conf.c: exact @@ -310,6 +310,9 @@ static int conf_askvalue(struct symbol *",
+        "scripts/kconfig/conf.c: exact @@ -485,6 +488,9 @@ static void conf_choice(struct menu *men"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file scripts/kconfig/conf.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "210-darwin_scripts_include.patch",
+      "files": [
+        "scripts/mod/elf.h",
+        "scripts/mod/mk_elfconfig.c",
+        "scripts/mod/modpost.h"
+      ],
+      "action": "excluded",
+      "notes": [
+        "scripts/mod/mk_elfconfig.c: exact @@ -2,7 +2,11 @@",
+        "scripts/mod/modpost.h: exact @@ -10,7 +10,11 @@"
+      ],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "Darwin ELF header compatibility only; Linux host uses system ELF headers",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file scripts/mod/elf.h\nchecking file scripts/mod/mk_elfconfig.c\nchecking file scripts/mod/modpost.h\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "211-darwin-uuid-typedef-clash.patch",
+      "files": [
+        "scripts/mod/file2alias.c"
+      ],
+      "action": "excluded",
+      "notes": [
+        "scripts/mod/file2alias.c: exact @@ -102,6 +102,9 @@ typedef uint32_t\t__u32;"
+      ],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "Darwin UUID typedef clash only; Linux host has no clash",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file scripts/mod/file2alias.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "214-spidev_h_portability.patch",
+      "files": [
+        "include/uapi/linux/spi/spidev.h"
+      ],
+      "action": "validated",
+      "notes": [
+        "include/uapi/linux/spi/spidev.h: exact @@ -93,7 +93,7 @@ struct spi_ioc_transfer {"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file include/uapi/linux/spi/spidev.h\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "230-openwrt_lzma_options.patch",
+      "files": [
+        "lib/decompress.c",
+        "scripts/Makefile.lib"
+      ],
+      "action": "validated",
+      "notes": [
+        "lib/decompress.c: exact @@ -53,6 +53,7 @@ static const struct compress_format comp",
+        "scripts/Makefile.lib: exact @@ -348,10 +348,10 @@ quiet_cmd_bzip2_with_size = BZIP2   $@"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file lib/decompress.c\nchecking file scripts/Makefile.lib\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "249-udp-tunnel-selection.patch",
+      "files": [
+        "net/ipv4/Kconfig"
+      ],
+      "action": "validated",
+      "notes": [
+        "net/ipv4/Kconfig: exact @@ -315,7 +315,7 @@ config NET_IPVTI"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file net/ipv4/Kconfig\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "250-netfilter_depends.patch",
+      "files": [
+        "net/netfilter/Kconfig"
+      ],
+      "action": "excluded",
+      "selection": "merged",
+      "selection_reason": "Upstream H323 and TCPMSS no longer have the two bogus IPv6 dependencies; forced reverse matches both hunks",
+      "original_status": "reverse-clean",
+      "original_action": "merged-text-confirmed",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file net/netfilter/Kconfig\nHunk #1 succeeded at 238 (offset -11 lines).\nHunk #2 succeeded at 1111 (offset -15 lines).\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "251-kconfig.patch",
+      "files": [
+        "crypto/Kconfig",
+        "drivers/bcma/Kconfig",
+        "drivers/ssb/Kconfig",
+        "lib/Kconfig",
+        "net/netfilter/Kconfig",
+        "sound/core/Kconfig",
+        "net/Kconfig",
+        "lib/crc/Kconfig"
+      ],
+      "action": "validated",
+      "notes": [
+        "crypto/Kconfig: exact @@ -55,7 +55,7 @@ config CRYPTO_FIPS_VERSION",
+        "crypto/Kconfig: exact @@ -64,7 +64,7 @@ config CRYPTO_ALGAPI2",
+        "crypto/Kconfig: exact @@ -82,7 +82,7 @@ config CRYPTO_SIG2",
+        "crypto/Kconfig: exact @@ -92,7 +92,7 @@ config CRYPTO_SKCIPHER2",
+        "crypto/Kconfig: exact @@ -101,7 +101,7 @@ config CRYPTO_HASH2",
+        "drivers/bcma/Kconfig: exact @@ -16,6 +16,7 @@ if BCMA",
+        "drivers/ssb/Kconfig: exact @@ -29,6 +29,7 @@ config SSB_SPROM",
+        "drivers/ssb/Kconfig: exact @@ -49,7 +50,7 @@ config SSB_PCIHOST",
+        "lib/Kconfig: exact @@ -320,16 +320,16 @@ config BCH_CONST_T",
+        "net/netfilter/Kconfig: semantic-anchor-rebase @@ -22,7 +22,7 @@ config NETFILTER_SKIP_EGRESS",
+        "sound/core/Kconfig: exact @@ -17,7 +17,7 @@ config SND_DMAENGINE_PCM",
+        "sound/core/Kconfig: exact @@ -57,7 +57,7 @@ config SND_CORE_TEST",
+        "net/Kconfig: exact @@ -492,7 +492,7 @@ config NET_DEVLINK",
+        "lib/crc/Kconfig: exact @@ -3,43 +3,43 @@",
+        "lib/crc/Kconfig: exact @@ -54,7 +54,7 @@ config CRC_T10DIF_ARCH",
+        "lib/crc/Kconfig: exact @@ -74,7 +74,7 @@ config CRC32_ARCH"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "needs-rebase-or-dependency",
+      "original_action": "keep-rebased",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file crypto/Kconfig\nchecking file drivers/bcma/Kconfig\nchecking file drivers/ssb/Kconfig\nchecking file lib/Kconfig\nchecking file net/netfilter/Kconfig\nchecking file sound/core/Kconfig\nchecking file net/Kconfig\nchecking file lib/crc/Kconfig\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "253-ksmbd-config.patch",
+      "files": [
+        "init/Kconfig",
+        "lib/Kconfig"
+      ],
+      "action": "excluded",
+      "notes": [
+        "init/Kconfig: exact @@ -2200,7 +2200,7 @@ config PADATA",
+        "lib/Kconfig: exact @@ -504,7 +504,7 @@ config LIBFDT"
+      ],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "Optional ksmbd/PADATA prompt exposure; ksmbd not required for minimal M28C networking",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file init/Kconfig\nchecking file lib/Kconfig\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "259-regmap_dynamic.patch",
+      "files": [
+        "drivers/base/regmap/Kconfig",
+        "drivers/base/regmap/Makefile",
+        "drivers/base/regmap/regmap.c",
+        "include/linux/regmap.h"
+      ],
+      "action": "validated",
+      "notes": [
+        "drivers/base/regmap/Kconfig: preserve new PHYLIB dependency and SLIMBUS source while making core tristate",
+        "drivers/base/regmap/Makefile: exact @@ -2,9 +2,11 @@",
+        "drivers/base/regmap/regmap.c: exact @@ -9,6 +9,7 @@",
+        "drivers/base/regmap/regmap.c: exact @@ -3550,3 +3551,5 @@ static int __init regmap_initcall(void)",
+        "include/linux/regmap.h: exact @@ -204,7 +204,7 @@ struct reg_sequence {"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "needs-rebase-or-dependency",
+      "original_action": "keep-rebased",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file drivers/base/regmap/Kconfig\nchecking file drivers/base/regmap/Makefile\nchecking file drivers/base/regmap/regmap.c\nchecking file include/linux/regmap.h\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "260-crypto_test_dependencies.patch",
+      "files": [
+        "crypto/Kconfig",
+        "crypto/algboss.c"
+      ],
+      "action": "excluded",
+      "notes": [
+        "crypto/algboss.c: exact @@ -203,6 +203,10 @@ static int cryptomgr_schedule_test(struc"
+      ],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "Optional crypto self-test size optimization; retain upstream cryptomgr dependencies/tests",
+      "original_status": "needs-rebase-or-dependency",
+      "original_action": "unresolved",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "261-lib-arc4-unhide.patch",
+      "files": [
+        "lib/crypto/Kconfig"
+      ],
+      "action": "validated",
+      "notes": [
+        "lib/crypto/Kconfig: context-rebase @@ -23,7 +23,7 @@ config CRYPTO_LIB_AESGCM"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "needs-rebase-or-dependency",
+      "original_action": "keep-rebased",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file lib/crypto/Kconfig\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "280-rfkill-stubs.patch",
+      "files": [
+        "include/linux/rfkill.h",
+        "net/Makefile",
+        "net/rfkill/Kconfig",
+        "net/rfkill/Makefile"
+      ],
+      "action": "validated",
+      "notes": [
+        "include/linux/rfkill.h: exact @@ -64,7 +64,7 @@ struct rfkill_ops {",
+        "net/Makefile: context-rebase @@ -51,7 +51,7 @@ obj-$(CONFIG_TIPC)\t\t+= tipc/",
+        "net/rfkill/Kconfig: exact @@ -2,7 +2,11 @@",
+        "net/rfkill/Kconfig: exact @@ -14,19 +18,19 @@ menuconfig RFKILL",
+        "net/rfkill/Makefile: exact @@ -5,5 +5,5 @@"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "needs-rebase-or-dependency",
+      "original_action": "keep-rebased",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file include/linux/rfkill.h\nchecking file net/Makefile\nchecking file net/rfkill/Kconfig\nchecking file net/rfkill/Makefile\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "300-MIPS-r4k_cache-use-more-efficient-cache-blast.patch",
+      "files": [
+        "arch/mips/include/asm/r4kcache.h"
+      ],
+      "action": "excluded",
+      "notes": [
+        "arch/mips/include/asm/r4kcache.h: exact @@ -290,14 +290,46 @@ static inline void prot##extra##blast_##"
+      ],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "MIPS cache instruction optimization; M28C is arm64",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file arch/mips/include/asm/r4kcache.h\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "301-01-mm-permit-to-declare-custom-execmem-alloc-free-funct.patch",
+      "files": [
+        "include/linux/moduleloader.h",
+        "mm/execmem.c"
+      ],
+      "action": "excluded",
+      "notes": [
+        "include/linux/moduleloader.h: exact @@ -122,4 +122,8 @@ void module_arch_cleanup(struct module *",
+        "mm/execmem.c: exact @@ -463,7 +463,7 @@ static bool execmem_cache_free(void *ptr",
+        "mm/execmem.c: exact @@ -496,7 +496,12 @@ void *execmem_alloc_rw(enum execmem_type",
+        "mm/execmem.c: exact @@ -513,6 +518,11 @@ bool execmem_is_rox(enum execmem_type ty"
+      ],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "MIPS execmem/module addressing series; M28C is arm64",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file include/linux/moduleloader.h\nchecking file mm/execmem.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "301-02-mips-replace-mlong-calls-with-mno-long-calls-if-poss.patch",
+      "files": [
+        "arch/mips/Makefile",
+        "arch/mips/include/asm/module.h",
+        "arch/mips/kernel/module.c"
+      ],
+      "action": "excluded",
+      "notes": [
+        "arch/mips/Makefile: context-rebase @@ -97,8 +97,18 @@ all-$(CONFIG_SYS_SUPPORTS_ZBOOT)+= vmlin",
+        "arch/mips/include/asm/module.h: exact @@ -12,6 +12,11 @@ struct mod_arch_specific {",
+        "arch/mips/kernel/module.c: exact @@ -8,6 +8,7 @@",
+        "arch/mips/kernel/module.c: exact @@ -19,6 +20,7 @@",
+        "arch/mips/kernel/module.c: exact @@ -30,14 +32,254 @@ struct mips_hi16 {",
+        "arch/mips/kernel/module.c: exact @@ -45,13 +287,17 @@ static int apply_r_mips_26(struct module",
+        "arch/mips/kernel/module.c: exact @@ -431,9 +677,36 @@ int module_finalize(const Elf_Ehdr *hdr,"
+      ],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "MIPS execmem/module addressing series; M28C is arm64",
+      "original_status": "needs-rebase-or-dependency",
+      "original_action": "keep-rebased",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file arch/mips/Makefile\nchecking file arch/mips/include/asm/module.h\nchecking file arch/mips/kernel/module.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "301-03-mips-keep-module-code-out-of-the-first-32-KiB-of-a-segment.patch",
+      "files": [
+        "arch/mips/kernel/module.c"
+      ],
+      "action": "excluded",
+      "notes": [
+        "arch/mips/kernel/module.c: context-rebase @@ -689,6 +743,10 @@ int module_finalize(const Elf_Ehdr *hdr,"
+      ],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "MIPS execmem/module addressing series; M28C is arm64",
+      "original_status": "needs-rebase-or-dependency",
+      "original_action": "unresolved",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "402-mtd-blktrans-call-add-disks-after-mtd-device.patch",
+      "files": [
+        "drivers/mtd/mtd_blkdevs.c",
+        "drivers/mtd/mtdcore.c",
+        "include/linux/mtd/blktrans.h"
+      ],
+      "action": "validated",
+      "notes": [
+        "drivers/mtd/mtd_blkdevs.c: exact @@ -379,19 +379,8 @@ int add_mtd_blktrans_dev(struct mtd_blkt",
+        "drivers/mtd/mtd_blkdevs.c: exact @@ -401,6 +390,35 @@ out_list_del:",
+        "drivers/mtd/mtdcore.c: context-rebase @@ -34,6 +34,7 @@",
+        "drivers/mtd/mtdcore.c: exact @@ -1177,6 +1178,8 @@ int mtd_device_parse_register(struct mtd",
+        "include/linux/mtd/blktrans.h: exact @@ -76,6 +76,7 @@ extern int deregister_mtd_blktrans(struc"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "needs-rebase-or-dependency",
+      "original_action": "keep-rebased",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file drivers/mtd/mtd_blkdevs.c\nchecking file drivers/mtd/mtdcore.c\nchecking file include/linux/mtd/blktrans.h\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "420-mtd-support-OpenWrt-s-MTD_ROOTFS_ROOT_DEV.patch",
+      "files": [
+        "drivers/mtd/mtdcore.c"
+      ],
+      "action": "validated",
+      "notes": [
+        "drivers/mtd/mtdcore.c: exact @@ -839,7 +839,8 @@ int add_mtd_device(struct mtd_info *mtd)"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file drivers/mtd/mtdcore.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "421-drivers-mtd-parsers-add-nvmem-support-to-cmdlinepart.patch",
+      "files": [
+        "drivers/mtd/parsers/cmdlinepart.c"
+      ],
+      "action": "validated",
+      "notes": [
+        "drivers/mtd/parsers/cmdlinepart.c: exact @@ -43,6 +43,7 @@",
+        "drivers/mtd/parsers/cmdlinepart.c: exact @@ -315,6 +316,67 @@ static int mtdpart_setup_real(char *s)",
+        "drivers/mtd/parsers/cmdlinepart.c: exact @@ -330,6 +392,7 @@ static int parse_cmdline_partitions(stru",
+        "drivers/mtd/parsers/cmdlinepart.c: exact @@ -374,6 +437,13 @@ static int parse_cmdline_partitions(stru"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file drivers/mtd/parsers/cmdlinepart.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "430-mtk-bmt-support.patch",
+      "files": [
+        "drivers/mtd/nand/Kconfig",
+        "drivers/mtd/nand/Makefile"
+      ],
+      "action": "excluded",
+      "notes": [
+        "drivers/mtd/nand/Kconfig: exact @@ -46,6 +46,10 @@ config MTD_NAND_ECC_SW_BCH",
+        "drivers/mtd/nand/Makefile: exact @@ -3,6 +3,7 @@"
+      ],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "MediaTek NAND BMT hardware support; M28C uses Rockchip eMMC/SD",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file drivers/mtd/nand/Kconfig\nchecking file drivers/mtd/nand/Makefile\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "499-LEGACY-block-partitions-populate-fwnode.patch",
+      "files": [
+        "block/partitions/core.c",
+        "drivers/mmc/core/bus.c",
+        "drivers/mmc/core/block.c"
+      ],
+      "action": "validated",
+      "notes": [
+        "block/partitions/core.c: context-rebase @@ -11,6 +11,8 @@",
+        "block/partitions/core.c: exact @@ -287,6 +289,74 @@ static ssize_t whole_disk_show(struct de",
+        "block/partitions/core.c: exact @@ -363,6 +433,9 @@ static struct block_device *add_partitio",
+        "drivers/mmc/core/bus.c: exact @@ -375,6 +375,8 @@ int mmc_add_card(struct mmc_card *card)",
+        "drivers/mmc/core/block.c: exact @@ -2650,6 +2650,10 @@ static struct mmc_blk_data *mmc_blk_allo"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "needs-rebase-or-dependency",
+      "original_action": "keep-rebased",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file block/partitions/core.c\nchecking file drivers/mmc/core/bus.c\nchecking file drivers/mmc/core/block.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "600-net-enable-fraglist-GRO-by-default.patch",
+      "files": [
+        "include/linux/netdev_features.h"
+      ],
+      "action": "validated",
+      "notes": [
+        "include/linux/netdev_features.h: exact @@ -237,10 +237,10 @@ static inline int find_next_netdev_featu"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file include/linux/netdev_features.h\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "610-net-page_pool-try-to-free-deferred-skbs-while-waitin.patch",
+      "files": [
+        "net/core/page_pool.c"
+      ],
+      "action": "validated",
+      "notes": [
+        "net/core/page_pool.c: exact @@ -1211,8 +1211,9 @@ static void page_pool_release_retry(stru",
+        "net/core/page_pool.c: exact @@ -1224,6 +1225,21 @@ static void page_pool_release_retry(stru"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file net/core/page_pool.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "645-netfilter-connmark-introduce-set-dscpmark.patch",
+      "files": [
+        "include/uapi/linux/netfilter/xt_connmark.h",
+        "net/netfilter/xt_connmark.c"
+      ],
+      "action": "validated",
+      "notes": [
+        "include/uapi/linux/netfilter/xt_connmark.h: exact @@ -15,6 +15,11 @@ enum {",
+        "include/uapi/linux/netfilter/xt_connmark.h: exact @@ -29,6 +34,11 @@ struct xt_connmark_tginfo2 {",
+        "net/netfilter/xt_connmark.c: exact @@ -24,13 +24,13 @@ MODULE_ALIAS(\"ipt_connmark\");",
+        "net/netfilter/xt_connmark.c: exact @@ -38,13 +38,24 @@ connmark_tg_shift(struct sk_buff *skb, c",
+        "net/netfilter/xt_connmark.c: exact @@ -83,20 +94,36 @@ static unsigned int",
+        "net/netfilter/xt_connmark.c: exact @@ -178,6 +205,16 @@ static struct xt_target connmark_tg_reg[",
+        "net/netfilter/xt_connmark.c: exact @@ -199,6 +236,16 @@ static struct xt_target connmark_tg_reg["
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file include/uapi/linux/netfilter/xt_connmark.h\nchecking file net/netfilter/xt_connmark.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "650-netfilter-add-xt_FLOWOFFLOAD-target.patch",
+      "files": [
+        "include/net/netfilter/nf_flow_table.h",
+        "include/uapi/linux/netfilter/xt_FLOWOFFLOAD.h",
+        "net/netfilter/Kconfig",
+        "net/netfilter/Makefile",
+        "net/netfilter/nf_flow_table_core.c",
+        "net/netfilter/xt_FLOWOFFLOAD.c"
+      ],
+      "action": "validated",
+      "notes": [
+        "include/net/netfilter/nf_flow_table.h: exact @@ -309,6 +309,11 @@ void nf_flow_table_free(struct nf_flowta",
+        "net/netfilter/Kconfig: exact @@ -725,7 +725,6 @@ config NF_FLOW_TABLE",
+        "net/netfilter/Kconfig: exact @@ -1031,6 +1030,15 @@ config NETFILTER_XT_TARGET_NOTRACK",
+        "net/netfilter/Makefile: exact @@ -168,6 +168,7 @@ obj-$(CONFIG_NETFILTER_XT_TARGET_CLASSIF",
+        "net/netfilter/nf_flow_table_core.c: exact @@ -8,7 +8,6 @@",
+        "net/netfilter/nf_flow_table_core.c: exact @@ -426,8 +425,7 @@ flow_offload_lookup(struct nf_flowtable",
+        "net/netfilter/nf_flow_table_core.c: exact @@ -641,6 +639,7 @@ static void nf_flow_offload_gc_step(stru"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file include/net/netfilter/nf_flow_table.h\nchecking file include/uapi/linux/netfilter/xt_FLOWOFFLOAD.h\nchecking file net/netfilter/Kconfig\nchecking file net/netfilter/Makefile\nchecking file net/netfilter/nf_flow_table_core.c\nchecking file net/netfilter/xt_FLOWOFFLOAD.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "651-wireless_mesh_header.patch",
+      "files": [
+        "include/linux/netdevice.h"
+      ],
+      "action": "validated",
+      "notes": [
+        "AX25 guard disappeared in 7.3; change current WLAN/MESH guards, retain max 128-byte header for external wireless backports"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "needs-rebase-or-dependency",
+      "original_action": "keep-rebased",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file include/linux/netdevice.h\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "660-fq_codel_defaults.patch",
+      "files": [
+        "net/sched/sch_fq_codel.c"
+      ],
+      "action": "validated",
+      "notes": [
+        "net/sched/sch_fq_codel.c: exact @@ -513,7 +513,11 @@ static int fq_codel_init(struct Qdisc *s"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file net/sched/sch_fq_codel.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "661-kernel-ct-size-the-hashtable-more-adequately.patch",
+      "files": [
+        "net/netfilter/nf_conntrack_core.c"
+      ],
+      "action": "validated",
+      "notes": [
+        "net/netfilter/nf_conntrack_core.c: exact @@ -2633,7 +2633,7 @@ int nf_conntrack_init_start(void)"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file net/netfilter/nf_conntrack_core.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "700-swconfig_switch_drivers.patch",
+      "files": [
+        "drivers/net/phy/Kconfig",
+        "drivers/net/phy/Makefile",
+        "include/linux/platform_data/b53.h"
+      ],
+      "action": "excluded",
+      "notes": [
+        "drivers/net/phy/Kconfig: exact @@ -82,6 +82,80 @@ config SFP",
+        "drivers/net/phy/Makefile: exact @@ -21,6 +21,21 @@ obj-$(CONFIG_PHYLIB)\t\t+= libphy.o",
+        "include/linux/platform_data/b53.h: exact @@ -29,6 +29,9 @@ struct b53_platform_data {"
+      ],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "Legacy swconfig switch drivers; M28C minimal profile uses native Ethernet/DSA, no legacy swconfig switch",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file drivers/net/phy/Kconfig\nchecking file drivers/net/phy/Makefile\nchecking file include/linux/platform_data/b53.h\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "710-net-sched-sch_cake-configure-sync_time-via-debugfs.patch",
+      "files": [
+        "net/sched/sch_cake.c"
+      ],
+      "action": "excluded",
+      "notes": [
+        "net/sched/sch_cake.c: exact @@ -71,6 +71,7 @@",
+        "net/sched/sch_cake.c: exact @@ -81,6 +82,8 @@",
+        "net/sched/sch_cake.c: exact @@ -2015,7 +2018,7 @@ static struct sk_buff *cake_dequeue(stru",
+        "net/sched/sch_cake.c: exact @@ -3359,8 +3362,13 @@ static int __init cake_module_init(void)",
+        "net/sched/sch_cake.c: exact @@ -3369,6 +3377,7 @@ static void __exit cake_module_exit(void"
+      ],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "Optional CAKE debugfs tuning interface; upstream CAKE still works",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file net/sched/sch_cake.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "711-net-dsa-mv88e6xxx-disable-ATU-violation.patch",
+      "files": [
+        "drivers/net/dsa/mv88e6xxx/chip.c"
+      ],
+      "action": "excluded",
+      "notes": [
+        "drivers/net/dsa/mv88e6xxx/chip.c: exact @@ -3540,6 +3540,9 @@ static int mv88e6xxx_setup_port(struct m"
+      ],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "Marvell mv88e6xxx switch ATU workaround; no such switch in M28C minimal target",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file drivers/net/dsa/mv88e6xxx/chip.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "721-net-add-packet-mangeling.patch",
+      "files": [
+        "include/linux/netdevice.h",
+        "include/linux/skbuff.h",
+        "net/Kconfig",
+        "net/core/dev.c",
+        "net/core/skbuff.c",
+        "net/ethernet/eth.c"
+      ],
+      "action": "validated",
+      "notes": [
+        "include/linux/netdevice.h: exact @@ -1750,6 +1750,7 @@ enum netdev_priv_flags {",
+        "include/linux/netdevice.h: exact @@ -2252,6 +2253,11 @@ struct net_device {",
+        "include/linux/netdevice.h: exact @@ -2328,6 +2334,10 @@ struct net_device {",
+        "include/linux/skbuff.h: exact @@ -3347,6 +3347,10 @@ static inline int pskb_trim(struct sk_bu",
+        "include/linux/skbuff.h: exact @@ -3512,16 +3516,6 @@ static inline struct sk_buff *dev_alloc_",
+        "net/Kconfig: exact @@ -26,6 +26,12 @@ menuconfig NET",
+        "net/core/dev.c: exact @@ -3889,6 +3889,11 @@ static int xmit_one(struct sk_buff *skb,",
+        "net/core/skbuff.c: exact @@ -65,6 +65,7 @@",
+        "net/core/skbuff.c: exact @@ -254,6 +255,22 @@ void *__napi_alloc_frag_align(unsigned i",
+        "net/ethernet/eth.c: context-rebase @@ -159,6 +159,12 @@ __be16 eth_type_trans(struct sk_buff *sk"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "needs-rebase-or-dependency",
+      "original_action": "keep-rebased",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file include/linux/netdevice.h\nchecking file include/linux/skbuff.h\nchecking file net/Kconfig\nchecking file net/core/dev.c\nchecking file net/core/skbuff.c\nchecking file net/ethernet/eth.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "722-net-phy-aquantia-enable-AQR112-and-AQR412.patch",
+      "files": [
+        "drivers/net/phy/aquantia/aquantia_main.c"
+      ],
+      "action": "excluded",
+      "notes": [
+        "drivers/net/phy/aquantia/aquantia_main.c: exact @@ -120,6 +120,29 @@",
+        "drivers/net/phy/aquantia/aquantia_main.c: exact @@ -264,6 +287,51 @@ static int aqr_config_aneg(struct phy_de",
+        "drivers/net/phy/aquantia/aquantia_main.c: exact @@ -1359,7 +1427,7 @@ static struct phy_driver aqr_driver[] =",
+        "drivers/net/phy/aquantia/aquantia_main.c: exact @@ -1385,7 +1453,7 @@ static struct phy_driver aqr_driver[] ="
+      ],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "Aquantia AQR112/AQR412 PHY enablement; not M28C onboard PHY",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file drivers/net/phy/aquantia/aquantia_main.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "723-net-phy-aquantia-fix-system-side-protocol-mi.patch",
+      "files": [
+        "drivers/net/phy/aquantia/aquantia_main.c"
+      ],
+      "action": "excluded",
+      "notes": [],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "Aquantia protocol mismatch workaround depends on omitted Aquantia additions",
+      "original_status": "needs-rebase-or-dependency",
+      "original_action": "unresolved",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "725-net-phy-aquantia-add-PHY_IDs-for-AQR112-variants.patch",
+      "files": [
+        "drivers/net/phy/aquantia/aquantia_main.c"
+      ],
+      "action": "excluded",
+      "notes": [
+        "drivers/net/phy/aquantia/aquantia_main.c: exact @@ -26,6 +26,8 @@",
+        "drivers/net/phy/aquantia/aquantia_main.c: exact @@ -1455,6 +1457,58 @@ static struct phy_driver aqr_driver[] =",
+        "drivers/net/phy/aquantia/aquantia_main.c: exact @@ -1696,6 +1750,8 @@ static const struct mdio_device_id __may"
+      ],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "Aquantia AQR112 variants; not M28C onboard PHY",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file drivers/net/phy/aquantia/aquantia_main.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "726-net-phy-aquantia-provision-USXGMII-system-interface.patch",
+      "files": [
+        "drivers/net/phy/aquantia/aquantia_main.c"
+      ],
+      "action": "excluded",
+      "notes": [
+        "drivers/net/phy/aquantia/aquantia_main.c: exact @@ -1004,6 +1004,95 @@ static int aqr_gen2_read_global_syscfg(s",
+        "drivers/net/phy/aquantia/aquantia_main.c: exact @@ -1025,6 +1114,10 @@ static int aqr_gen2_fill_interface_modes",
+        "drivers/net/phy/aquantia/aquantia_main.c: exact @@ -1109,30 +1202,6 @@ static void aqr107_link_change_notify(st"
+      ],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "Aquantia USXGMII provisioning; not M28C onboard PHY",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file drivers/net/phy/aquantia/aquantia_main.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "730-net-ethernet-mtk_eth_soc-add-hw-dump-for-forced-rese.patch",
+      "files": [
+        "drivers/net/ethernet/mediatek/mtk_eth_soc.c",
+        "drivers/net/ethernet/mediatek/mtk_eth_soc.h"
+      ],
+      "action": "excluded",
+      "notes": [
+        "drivers/net/ethernet/mediatek/mtk_eth_soc.c: exact @@ -75,6 +75,7 @@ static const struct mtk_reg_map mtk_reg_",
+        "drivers/net/ethernet/mediatek/mtk_eth_soc.c: exact @@ -4215,6 +4218,56 @@ static void mtk_set_mcr_max_rx(struct mt",
+        "drivers/net/ethernet/mediatek/mtk_eth_soc.c: exact @@ -4699,6 +4752,8 @@ static void mtk_pending_work(struct work",
+        "drivers/net/ethernet/mediatek/mtk_eth_soc.h: exact @@ -1202,6 +1202,7 @@ struct mtk_reg_map {"
+      ],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "MediaTek Ethernet HW debug dump; M28C has Rockchip GMAC",
+      "original_status": "forward-clean",
+      "original_action": "unresolved",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "739-net-ethernet-mtk_eth_soc-fix-offload-with-incompatible-.patch",
+      "files": [
+        "drivers/net/ethernet/mediatek/mtk_eth_soc.c"
+      ],
+      "action": "excluded",
+      "notes": [
+        "drivers/net/ethernet/mediatek/mtk_eth_soc.c: exact @@ -5118,6 +5118,35 @@ static u16 mtk_select_queue(struct net_d",
+        "drivers/net/ethernet/mediatek/mtk_eth_soc.c: context-rebase @@ -5157,6 +5186,9 @@ static const struct net_device_ops mtk_n"
+      ],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "MediaTek Ethernet offload workaround; M28C has Rockchip GMAC",
+      "original_status": "needs-rebase-or-dependency",
+      "original_action": "keep-rebased",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file drivers/net/ethernet/mediatek/mtk_eth_soc.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "755-net-phy-motorcomm-yt8821-bus-collision-workaround.patch",
+      "files": [
+        "drivers/net/phy/motorcomm.c"
+      ],
+      "action": "validated",
+      "notes": [
+        "drivers/net/phy/motorcomm.c: exact @@ -254,6 +254,9 @@",
+        "drivers/net/phy/motorcomm.c: exact @@ -3917,6 +3920,23 @@ static int yt8821_config_init(struct phy"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file drivers/net/phy/motorcomm.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "760-net-usb-r8152-add-LED-configuration-from-OF.patch",
+      "files": [
+        "drivers/net/usb/r8152.c"
+      ],
+      "action": "validated",
+      "notes": [
+        "drivers/net/usb/r8152.c: context-rebase @@ -12,6 +12,7 @@",
+        "drivers/net/usb/r8152.c: exact @@ -7195,6 +7196,22 @@ static void rtl_tally_reset(struct r8152",
+        "drivers/net/usb/r8152.c: exact @@ -7227,6 +7244,8 @@ static void r8152b_init(struct r8152 *tp",
+        "drivers/net/usb/r8152.c: exact @@ -7344,6 +7363,8 @@ static void r8153_init(struct r8152 *tp)",
+        "drivers/net/usb/r8152.c: exact @@ -7414,6 +7435,8 @@ static void r8153b_init(struct r8152 *tp"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "needs-rebase-or-dependency",
+      "original_action": "keep-rebased",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file drivers/net/usb/r8152.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "761-dt-bindings-net-add-RTL8152-binding-documentation.patch",
+      "files": [
+        "Documentation/devicetree/bindings/net/realtek,rtl8152.yaml"
+      ],
+      "action": "validated",
+      "notes": [],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file Documentation/devicetree/bindings/net/realtek,rtl8152.yaml\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "766-net-phy-mediatek-ge-add-LED-configuration-interface.patch",
+      "files": [
+        "drivers/net/phy/mediatek/mtk-ge.c"
+      ],
+      "action": "excluded",
+      "notes": [
+        "drivers/net/phy/mediatek/mtk-ge.c: exact @@ -1,4 +1,5 @@",
+        "drivers/net/phy/mediatek/mtk-ge.c: exact @@ -101,6 +102,36 @@ static int mt7530_phy_config_init(struct",
+        "drivers/net/phy/mediatek/mtk-ge.c: exact @@ -121,6 +152,9 @@ static int mt7531_phy_config_init(struct"
+      ],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "MediaTek SoC GE PHY LED driver; M28C has Rockchip GMAC",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file drivers/net/phy/mediatek/mtk-ge.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "770-r8169-LED-uses-original-network-port-name.patch",
+      "files": [
+        "drivers/net/ethernet/realtek/r8169.h",
+        "drivers/net/ethernet/realtek/r8169_leds.c",
+        "drivers/net/ethernet/realtek/r8169_main.c"
+      ],
+      "action": "excluded",
+      "notes": [
+        "drivers/net/ethernet/realtek/r8169.h: exact @@ -84,8 +84,6 @@ u8 rtl8168d_efuse_read(struct rtl8169_pr",
+        "drivers/net/ethernet/realtek/r8169_main.c: exact @@ -978,28 +978,6 @@ int rtl8125_get_led_mode(struct rtl8169_"
+      ],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "Optional PCIe r8169 LED naming policy; upstream r8169 behavior retained",
+      "original_status": "needs-rebase-or-dependency",
+      "original_action": "unresolved",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "780-usb-net-MeigLink_modem_support.patch",
+      "files": [
+        "drivers/net/usb/qmi_wwan.c",
+        "drivers/usb/serial/option.c"
+      ],
+      "action": "validated",
+      "notes": [
+        "drivers/net/usb/qmi_wwan.c: context-rebase @@ -1082,6 +1082,11 @@ static const struct usb_device_id produc",
+        "drivers/net/usb/qmi_wwan.c: exact @@ -1090,6 +1095,7 @@ static const struct usb_device_id produc",
+        "drivers/usb/serial/option.c: exact @@ -248,6 +248,11 @@ static void option_instat_callback(struc",
+        "drivers/usb/serial/option.c: exact @@ -1161,6 +1166,11 @@ static const struct usb_device_id option",
+        "drivers/usb/serial/option.c: exact @@ -1202,6 +1212,11 @@ static const struct usb_device_id option"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "needs-rebase-or-dependency",
+      "original_action": "keep-rebased",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file drivers/net/usb/qmi_wwan.c\nchecking file drivers/usb/serial/option.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "781-usb-net-rndis-support-asr.patch",
+      "files": [
+        "drivers/net/usb/rndis_host.c"
+      ],
+      "action": "validated",
+      "notes": [
+        "drivers/net/usb/rndis_host.c: context-rebase @@ -634,6 +634,16 @@ static const struct driver_info\tzte_rndi",
+        "drivers/net/usb/rndis_host.c: exact @@ -670,6 +680,36 @@ static const struct usb_device_id\tproduc"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "needs-rebase-or-dependency",
+      "original_action": "keep-rebased",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file drivers/net/usb/rndis_host.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "790-net-phy-skip-MMD-30-for-RTL8221B-when-reading-C45-PH.patch",
+      "files": [
+        "drivers/net/phy/phy_device.c"
+      ],
+      "action": "validated",
+      "notes": [
+        "drivers/net/phy/phy_device.c: exact @@ -937,6 +937,17 @@ static int get_phy_c45_devs_in_pkg(struc",
+        "drivers/net/phy/phy_device.c: exact @@ -1004,6 +1015,10 @@ static int get_phy_c45_ids(struct mii_bu"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file drivers/net/phy/phy_device.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "791-net-phy-ax88796b-build-the-Rust-driver-next-to-the-C.patch",
+      "files": [
+        "drivers/net/phy/Kconfig",
+        "drivers/net/phy/Makefile"
+      ],
+      "action": "excluded",
+      "notes": [
+        "drivers/net/phy/Kconfig: exact @@ -220,8 +220,8 @@ config AX88796B_PHY",
+        "drivers/net/phy/Makefile: exact @@ -49,11 +49,8 @@ obj-$(CONFIG_AMD_PHY)\t\t+= amd.o"
+      ],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "Optional parallel Rust/C AX88796B driver selection; no AX88796B in minimal M28C target",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file drivers/net/phy/Kconfig\nchecking file drivers/net/phy/Makefile\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "800-GPIO-add-named-gpio-exports.patch",
+      "files": [
+        "drivers/gpio/gpiolib-of.c",
+        "include/linux/gpio/consumer.h",
+        "drivers/gpio/gpiolib-sysfs.c"
+      ],
+      "action": "validated",
+      "notes": [
+        "drivers/gpio/gpiolib-of.c: exact @@ -21,6 +21,8 @@",
+        "drivers/gpio/gpiolib-of.c: exact @@ -1302,3 +1304,65 @@ bool of_gpiochip_instance_match(struct g",
+        "include/linux/gpio/consumer.h: exact @@ -651,18 +651,35 @@ static inline int devm_acpi_dev_add_driv",
+        "drivers/gpio/gpiolib-sysfs.c: exact @@ -724,7 +724,7 @@ static void gpiod_attr_init(struct devic",
+        "drivers/gpio/gpiolib-sysfs.c: exact @@ -801,7 +801,7 @@ int gpiod_export(struct gpio_desc *desc,",
+        "drivers/gpio/gpiolib-sysfs.c: exact @@ -870,8 +870,21 @@ err_clear_bit:"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file drivers/gpio/gpiolib-of.c\nchecking file include/linux/gpio/consumer.h\nchecking file drivers/gpio/gpiolib-sysfs.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "805-nvmem-u-boot-env-probe-defer-on-corrupt-crc.patch",
+      "files": [
+        "drivers/nvmem/layouts/u-boot-env.c"
+      ],
+      "action": "validated",
+      "notes": [
+        "drivers/nvmem/layouts/u-boot-env.c: exact @@ -133,6 +133,7 @@ static int u_boot_env_parse_cells(struct",
+        "drivers/nvmem/layouts/u-boot-env.c: exact @@ -197,7 +198,7 @@ int u_boot_env_parse(struct device *dev,"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file drivers/nvmem/layouts/u-boot-env.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "810-bcma-ssb-fallback-sprom.patch",
+      "files": [
+        "drivers/bcma/Kconfig",
+        "drivers/bcma/Makefile",
+        "drivers/bcma/bcma_private.h",
+        "drivers/bcma/main.c",
+        "drivers/bcma/sprom.c",
+        "drivers/ssb/Kconfig",
+        "drivers/ssb/Makefile",
+        "drivers/ssb/main.c",
+        "drivers/ssb/sprom.c",
+        "drivers/ssb/ssb_private.h"
+      ],
+      "action": "excluded",
+      "notes": [
+        "drivers/bcma/Kconfig: context-rebase @@ -18,6 +18,10 @@ config BCMA_BLOCKIO",
+        "drivers/bcma/Makefile: exact @@ -11,6 +11,7 @@ bcma-$(CONFIG_BCMA_DRIVER_PCI_HOSTMODE)",
+        "drivers/bcma/bcma_private.h: exact @@ -8,6 +8,7 @@",
+        "drivers/bcma/main.c: exact @@ -677,6 +677,14 @@ static int __init bcma_modinit(void)",
+        "drivers/bcma/sprom.c: exact @@ -51,21 +51,26 @@ static int bcma_fill_sprom_with_fallback",
+        "drivers/ssb/Kconfig: exact @@ -25,6 +25,11 @@ if SSB",
+        "drivers/ssb/Makefile: exact @@ -2,6 +2,7 @@",
+        "drivers/ssb/main.c: exact @@ -1289,6 +1289,14 @@ static int __init ssb_modinit(void)",
+        "drivers/ssb/sprom.c: exact @@ -180,10 +180,20 @@ int ssb_arch_register_fallback_sprom(int",
+        "drivers/ssb/ssb_private.h: exact @@ -8,7 +8,7 @@"
+      ],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "BCMA/SSB fallback SPROM; no BCMA/SSB device in minimal M28C target",
+      "original_status": "needs-rebase-or-dependency",
+      "original_action": "keep-rebased",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file drivers/bcma/Kconfig\nchecking file drivers/bcma/Makefile\nchecking file drivers/bcma/bcma_private.h\nchecking file drivers/bcma/main.c\nchecking file drivers/bcma/sprom.c\nchecking file drivers/ssb/Kconfig\nchecking file drivers/ssb/Makefile\nchecking file drivers/ssb/main.c\nchecking file drivers/ssb/sprom.c\nchecking file drivers/ssb/ssb_private.h\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "820-ledtrig-network-module.patch",
+      "files": [
+        "drivers/leds/trigger/Kconfig",
+        "drivers/leds/trigger/Makefile"
+      ],
+      "action": "validated",
+      "notes": [
+        "drivers/leds/trigger/Kconfig: exact @@ -129,6 +129,15 @@ config LEDS_TRIGGER_NETDEV",
+        "drivers/leds/trigger/Makefile: exact @@ -16,3 +16,4 @@ obj-$(CONFIG_LEDS_TRIGGER_NETDEV)\t+= led"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file drivers/leds/trigger/Kconfig\nchecking file drivers/leds/trigger/Makefile\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "901-debloat_sock_diag.patch",
+      "files": [
+        "net/Kconfig",
+        "net/core/Makefile",
+        "net/core/sock.c",
+        "net/core/sock_diag.c",
+        "net/ipv4/Kconfig",
+        "net/netlink/Kconfig",
+        "net/packet/Kconfig",
+        "net/unix/Kconfig",
+        "net/xdp/Kconfig"
+      ],
+      "action": "excluded",
+      "notes": [
+        "net/Kconfig: exact @@ -147,6 +147,9 @@ source \"net/mptcp/Kconfig\"",
+        "net/core/sock.c: exact @@ -118,6 +118,7 @@",
+        "net/core/sock.c: context-rebase @@ -155,6 +156,7 @@",
+        "net/core/sock.c: exact @@ -593,6 +595,21 @@ discard_and_relse:",
+        "net/core/sock.c: exact @@ -2403,9 +2420,11 @@ static void __sk_free(struct sock *sk)",
+        "net/core/sock_diag.c: exact @@ -12,7 +12,6 @@",
+        "net/core/sock_diag.c: exact @@ -22,23 +21,6 @@ static const struct sock_diag_inet_compa",
+        "net/ipv4/Kconfig: exact @@ -423,6 +423,7 @@ config INET_TUNNEL",
+        "net/netlink/Kconfig: exact @@ -5,6 +5,7 @@",
+        "net/packet/Kconfig: exact @@ -19,6 +19,7 @@ config PACKET",
+        "net/unix/Kconfig: exact @@ -26,6 +26,7 @@ config\tAF_UNIX_OOB",
+        "net/xdp/Kconfig: exact @@ -10,6 +10,7 @@ config XDP_SOCKETS"
+      ],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "Optional socket diagnostic debloat; upstream builds sock_diag.o unconditionally, so omit the OpenWrt-only CONFIG_SOCK_DIAG symbol",
+      "original_status": "needs-rebase-or-dependency",
+      "original_action": "unresolved",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "902-debloat_proc.patch",
+      "files": [
+        "fs/locks.c",
+        "fs/proc/Kconfig",
+        "fs/proc/consoles.c",
+        "fs/proc/proc_tty.c",
+        "include/net/snmp.h",
+        "ipc/msg.c",
+        "ipc/sem.c",
+        "ipc/shm.c",
+        "ipc/util.c",
+        "kernel/exec_domain.c",
+        "kernel/irq/proc.c",
+        "kernel/time/timer_list.c",
+        "mm/vmalloc.c",
+        "mm/vmstat.c",
+        "net/8021q/vlanproc.c",
+        "net/core/net-procfs.c",
+        "net/core/sock.c",
+        "net/ipv4/fib_trie.c",
+        "net/ipv4/proc.c",
+        "net/ipv4/route.c",
+        "net/ipv4/inet_timewait_sock.c"
+      ],
+      "action": "excluded",
+      "notes": [
+        "fs/locks.c: exact @@ -2974,6 +2974,8 @@ static const struct seq_operations locks",
+        "fs/proc/Kconfig: exact @@ -120,6 +120,11 @@ config PROC_CHILDREN",
+        "fs/proc/consoles.c: exact @@ -110,6 +110,9 @@ static const struct seq_operations conso",
+        "fs/proc/proc_tty.c: exact @@ -131,7 +131,10 @@ static const struct seq_operations tty_d",
+        "fs/proc/proc_tty.c: exact @@ -148,6 +151,9 @@ void proc_tty_unregister_driver(struct t",
+        "fs/proc/proc_tty.c: exact @@ -162,6 +168,9 @@ void proc_tty_unregister_driver(struct t",
+        "include/net/snmp.h: exact @@ -119,6 +119,21 @@ struct linux_tls_mib {",
+        "include/net/snmp.h: exact @@ -149,8 +164,9 @@ struct linux_tls_mib {",
+        "ipc/msg.c: exact @@ -1370,6 +1370,9 @@ void __init msg_init(void)",
+        "ipc/sem.c: exact @@ -268,6 +268,8 @@ void sem_exit_ns(struct ipc_namespace *n",
+        "ipc/shm.c: exact @@ -155,6 +155,8 @@ pure_initcall(ipc_ns_init);",
+        "ipc/util.c: context-rebase @@ -141,6 +141,9 @@ void __init ipc_init_proc_interface(cons",
+        "kernel/exec_domain.c: exact @@ -29,6 +29,8 @@ static int execdomains_proc_show(struct",
+        "kernel/irq/proc.c: exact @@ -332,6 +332,9 @@ void register_irq_proc(unsigned int irq,",
+        "kernel/irq/proc.c: exact @@ -385,6 +388,9 @@ void unregister_irq_proc(unsigned int ir",
+        "kernel/irq/proc.c: exact @@ -423,6 +429,9 @@ void init_irq_proc(void)",
+        "kernel/time/timer_list.c: exact @@ -352,6 +352,8 @@ static int __init init_timer_list_procfs",
+        "mm/vmalloc.c: exact @@ -5155,6 +5155,9 @@ static int vmalloc_info_show(struct seq_",
+        "mm/vmstat.c: exact @@ -2288,10 +2288,12 @@ void __init init_mm_internals(void)",
+        "net/8021q/vlanproc.c: exact @@ -93,6 +93,9 @@ void vlan_proc_cleanup(struct net *net)",
+        "net/8021q/vlanproc.c: exact @@ -112,6 +115,9 @@ int __net_init vlan_proc_init(struct net",
+        "net/core/net-procfs.c: exact @@ -329,10 +329,12 @@ static int __net_init dev_proc_net_init(",
+        "net/core/net-procfs.c: exact @@ -342,9 +344,11 @@ static int __net_init dev_proc_net_init(",
+        "net/core/net-procfs.c: exact @@ -354,8 +358,10 @@ static void __net_exit dev_proc_net_exit",
+        "net/core/sock.c: exact @@ -4362,6 +4362,8 @@ static __net_initdata struct pernet_oper",
+        "net/ipv4/fib_trie.c: exact @@ -3012,11 +3012,13 @@ static const struct seq_operations fib_r",
+        "net/ipv4/fib_trie.c: exact @@ -3027,17 +3029,21 @@ int __net_init fib_proc_init(struct net",
+        "net/ipv4/proc.c: exact @@ -568,5 +568,8 @@ static __net_initdata struct pernet_oper",
+        "net/ipv4/route.c: exact @@ -383,6 +383,9 @@ static struct pernet_operations ip_rt_pr",
+        "net/ipv4/inet_timewait_sock.c: exact @@ -301,7 +301,7 @@ void __inet_twsk_schedule(struct inet_ti"
+      ],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "Optional procfs debloat; keep upstream procfs, omit nonexistent CONFIG_PROC_STRIPPED",
+      "original_status": "needs-rebase-or-dependency",
+      "original_action": "keep-rebased",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file fs/locks.c\nchecking file fs/proc/Kconfig\nchecking file fs/proc/consoles.c\nchecking file fs/proc/proc_tty.c\nchecking file include/net/snmp.h\nchecking file ipc/msg.c\nchecking file ipc/sem.c\nchecking file ipc/shm.c\nchecking file ipc/util.c\nchecking file kernel/exec_domain.c\nchecking file kernel/irq/proc.c\nchecking file kernel/time/timer_list.c\nchecking file mm/vmalloc.c\nchecking file mm/vmstat.c\nchecking file net/8021q/vlanproc.c\nchecking file net/core/net-procfs.c\nchecking file net/core/sock.c\nchecking file net/ipv4/fib_trie.c\nchecking file net/ipv4/proc.c\nchecking file net/ipv4/route.c\nchecking file net/ipv4/inet_timewait_sock.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "904-debloat_dma_buf.patch",
+      "files": [
+        "drivers/base/Kconfig",
+        "drivers/dma-buf/Makefile",
+        "drivers/dma-buf/dma-buf.c",
+        "kernel/sched/core.c",
+        "fs/d_path.c",
+        "net/Kconfig"
+      ],
+      "action": "excluded",
+      "notes": [
+        "drivers/base/Kconfig: exact @@ -213,7 +213,7 @@ config SOC_BUS",
+        "drivers/dma-buf/dma-buf.c: context-rebase @@ -1739,4 +1739,5 @@ static void __exit dma_buf_deinit(void)",
+        "kernel/sched/core.c: exact @@ -4445,6 +4445,7 @@ int wake_up_state(struct task_struct *p,",
+        "fs/d_path.c: context-rebase @@ -314,6 +314,7 @@ char *dynamic_dname(char *buffer, int bu",
+        "net/Kconfig: context-rebase @@ -75,7 +75,7 @@ config SKB_EXTENSIONS"
+      ],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "Optional DMA-buf debloat; keep upstream CONFIG_DMA_SHARED_BUFFER=y",
+      "original_status": "needs-rebase-or-dependency",
+      "original_action": "unresolved",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "905-io_uring-zcrx-Use-IS_REACHABLE-instead-of-IS_ENABLED.patch",
+      "files": [
+        "io_uring/zcrx.c"
+      ],
+      "action": "excluded",
+      "notes": [
+        "io_uring/zcrx.c: context-rebase @@ -87,7 +87,7 @@ static int io_populate_area_dma(struct i",
+        "io_uring/zcrx.c: context-rebase @@ -118,7 +118,7 @@ static int io_import_dmabuf(struct io_zc"
+      ],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "Only needed for configurations permitting io_uring zcrx with unreachable DMA-buf; minimal config enables DMA_SHARED_BUFFER=y",
+      "original_status": "needs-rebase-or-dependency",
+      "original_action": "keep-rebased",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file io_uring/zcrx.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "910-kobject_uevent.patch",
+      "files": [
+        "include/linux/kobject.h",
+        "lib/kobject_uevent.c"
+      ],
+      "action": "validated",
+      "notes": [
+        "include/linux/kobject.h: exact @@ -219,4 +219,6 @@ int kobject_synth_uevent(struct kobject",
+        "lib/kobject_uevent.c: exact @@ -178,6 +178,12 @@ out:"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file include/linux/kobject.h\nchecking file lib/kobject_uevent.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "920-device_tree_cmdline.patch",
+      "files": [
+        "drivers/of/fdt.c"
+      ],
+      "action": "validated",
+      "notes": [
+        "drivers/of/fdt.c: exact @@ -1116,6 +1116,9 @@ int __init early_init_dt_scan_chosen(cha"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file drivers/of/fdt.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "926-crypto-eip93-use-AES-fallback-for-small-requests.patch",
+      "files": [
+        "drivers/crypto/inside-secure/eip93/Kconfig",
+        "drivers/crypto/inside-secure/eip93/eip93-cipher.c",
+        "drivers/crypto/inside-secure/eip93/eip93-cipher.h"
+      ],
+      "action": "excluded",
+      "notes": [
+        "drivers/crypto/inside-secure/eip93/Kconfig: exact @@ -18,3 +18,19 @@ config CRYPTO_DEV_EIP93",
+        "drivers/crypto/inside-secure/eip93/eip93-cipher.c: exact @@ -30,6 +30,13 @@ void eip93_skcipher_handle_result(struct",
+        "drivers/crypto/inside-secure/eip93/eip93-cipher.c: exact @@ -52,12 +59,21 @@ static int eip93_skcipher_cra_init(struc",
+        "drivers/crypto/inside-secure/eip93/eip93-cipher.c: exact @@ -75,6 +91,8 @@ static void eip93_skcipher_cra_exit(stru",
+        "drivers/crypto/inside-secure/eip93/eip93-cipher.c: exact @@ -117,6 +135,14 @@ static int eip93_skcipher_setkey(struct",
+        "drivers/crypto/inside-secure/eip93/eip93-cipher.c: exact @@ -133,12 +159,13 @@ static int eip93_skcipher_setkey(struct",
+        "drivers/crypto/inside-secure/eip93/eip93-cipher.c: exact @@ -153,6 +180,21 @@ static int eip93_skcipher_crypt(struct s",
+        "drivers/crypto/inside-secure/eip93/eip93-cipher.c: exact @@ -181,7 +223,7 @@ static int eip93_skcipher_encrypt(struct",
+        "drivers/crypto/inside-secure/eip93/eip93-cipher.c: exact @@ -196,7 +238,7 @@ static int eip93_skcipher_decrypt(struct",
+        "drivers/crypto/inside-secure/eip93/eip93-cipher.h: exact @@ -22,6 +22,7 @@ struct eip93_crypto_ctx {",
+        "drivers/crypto/inside-secure/eip93/eip93-cipher.h: exact @@ -42,6 +43,7 @@ struct eip93_cipher_reqctx {"
+      ],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "Inside Secure EIP93 crypto engine; not Rockchip M28C hardware",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file drivers/crypto/inside-secure/eip93/Kconfig\nchecking file drivers/crypto/inside-secure/eip93/eip93-cipher.c\nchecking file drivers/crypto/inside-secure/eip93/eip93-cipher.h\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "930-Revert-Revert-Revert-driver-core-Set-fw_devlink-on-b.patch",
+      "files": [
+        "drivers/base/core.c"
+      ],
+      "action": "validated",
+      "notes": [
+        "drivers/base/core.c: exact @@ -1718,7 +1718,7 @@ static void device_links_purge(struct de"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file drivers/base/core.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "940-kbuild-extract-modules-builtin-modinfo-from-vmlinux_o.patch",
+      "files": [
+        "scripts/Makefile.vmlinux"
+      ],
+      "action": "validated",
+      "notes": [
+        "scripts/Makefile.vmlinux: context-rebase @@ -119,7 +119,7 @@ quiet_cmd_modules_builtin_modinfo = GEN"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "needs-rebase-or-dependency",
+      "original_action": "keep-rebased",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file scripts/Makefile.vmlinux\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "950-silence-unused-variable-warnings.patch",
+      "files": [
+        "include/net/ipv6.h",
+        "net/ipv4/tcp_input.c"
+      ],
+      "action": "validated",
+      "notes": [
+        "include/net/ipv6.h: exact @@ -249,6 +249,8 @@ extern int sysctl_mld_qrv;",
+        "include/net/ipv6.h: exact @@ -258,6 +260,7 @@ extern int sysctl_mld_qrv;",
+        "net/ipv4/tcp_input.c: exact @@ -3999,6 +3999,12 @@ static u32 tcp_newly_delivered(struct so"
+      ],
+      "selection": "required",
+      "selection_reason": "Retain M28C build/module contract, storage integration, networking/USB modem compatibility, or GPIO/device events",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "validated-individual-dry-run",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file include/net/ipv6.h\nchecking file net/ipv4/tcp_input.c\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "960-silence-uninitialized-variable-warnings.patch",
+      "files": [
+        "arch/mips/vdso/genvdso.h"
+      ],
+      "action": "excluded",
+      "notes": [
+        "arch/mips/vdso/genvdso.h: exact @@ -7,9 +7,9 @@",
+        "arch/mips/vdso/genvdso.h: exact @@ -58,10 +58,10 @@ static inline bool FUNC(patch_vdso)(cons"
+      ],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "MIPS VDSO warning fix; M28C is arm64",
+      "original_status": "forward-clean",
+      "original_action": "keep",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation_7_3_baseline": "checking file arch/mips/vdso/genvdso.h\n",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "967-39-fix-mtk-yt922x-tx-checksum-offload.patch",
+      "files": [
+        "drivers/net/ethernet/mediatek/mtk_eth_soc.c"
+      ],
+      "action": "excluded",
+      "notes": [],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "MediaTek Ethernet YT922x TX offload workaround; M28C has Rockchip GMAC",
+      "original_status": "needs-rebase-or-dependency",
+      "original_action": "unresolved",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation": "not re-validated for 7.4-rc4"
+    },
+    {
+      "stage": "hack",
+      "patch": "970-mux-expose-core-config.patch",
+      "files": [
+        "drivers/mux/Kconfig"
+      ],
+      "action": "excluded",
+      "notes": [],
+      "selection": "excluded-for-minimal-m28c",
+      "selection_reason": "Upstream 7.3 exposes CONFIG_MUX_CORE bool selecting MULTIPLEXER; use MUX_CORE=y instead of obsolete tristate patch",
+      "original_status": "needs-rebase-or-dependency",
+      "original_action": "unresolved",
+      "copied_from_status": "excluded-for-minimal-m28c",
+      "status": "unvalidated-copy-for-7.4",
+      "validation": "not re-validated for 7.4-rc4"
+    }
+  ],
+  "counts": {
+    "unresolved": 11,
+    "keep": 40,
+    "keep-rebased": 18,
+    "merged-text-confirmed": 1
+  },
+  "selection_scope": "Minimal M28C on Rockchip arm64, Linux CI host; each of 70 inherited hacks explicitly accounted for. Exclusions are hardware/profile policy, not failed-patch skipping.",
+  "selection_counts": {
+    "excluded-for-minimal-m28c": 32,
+    "required": 36,
+    "merged": 1
+  },
+  "required_kernel_config": {
+    "SOCK_DIAG": "y",
+    "DMA_SHARED_BUFFER": "y",
+    "MUX_CORE": "y",
+    "PROC_STRIPPED": "omit (OpenWrt-only symbol from excluded optional proc debloat)",
+    "NET_SMALL": "omit (OpenWrt-only symbol from excluded optional socket debloat)"
+  },
+  "unresolved": [
+    {
+      "patch": "*",
+      "reason": "kernel-ports/7.4/ is a mechanical copy of the reviewed kernel-ports/7.3 set; no 7.4-rc4 rebase, ordered-apply, compile or dtbs_check run exists yet"
+    }
+  ],
+  "status": "mechanical-copy-of-7.3; NOT validated for 7.4-rc4",
+  "excluded_conflicts": [
+    {
+      "patch": "911-kobject_add_broadcast_uevent.patch",
+      "reason": "Optional uevent broadcast API; failed combined Linux 7.3.6 hunk in include/linux/kobject.h; archived outside port."
+    }
+  ],
+  "selected_patch_count": 36,
+  "combined_ordered_patch_count": 55,
+  "series": "7.4",
+  "kernel_version": "7.4-rc4",
+  "copied_from": "kernel-ports/7.3"
+}

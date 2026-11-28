@@ -1,0 +1,17 @@
+#!/bin/sh
+# 首次启动把无线打开：OpenWrt 默认 radio/AP 都是 disabled，刷完会"搜不到 WiFi"。
+# 这是 uci-defaults，只在首次启动跑一次，之后用户在 LuCI 里的修改不会被覆盖。
+[ -f /etc/config/wireless ] || wifi config >/dev/null 2>&1
+
+for _ in 1 2 3 4 5; do
+	[ -f /etc/config/wireless ] && break
+	sleep 2
+	wifi config >/dev/null 2>&1
+done
+
+[ -f /etc/config/wireless ] || exit 0
+
+uci -q set wireless.radio0.disabled='0'
+uci -q set wireless.default_radio0.disabled='0'
+uci -q commit wireless
+exit 0

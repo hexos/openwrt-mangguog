@@ -1,0 +1,22 @@
+From: OpenWrt kernel port maintainers
+Subject: [PATCH] M28C Linux 7.3 port: 701-netfilter-nf_tables-ignore-EOPNOTSUPP-on-flowtable-d.patch
+
+Origin: OpenWrt generic/pending-6.18/701-netfilter-nf_tables-ignore-EOPNOTSUPP-on-flowtable-d.patch
+Method: full-context-exact-match. Regenerated against ordered Linux 7.3.6 candidate tree.
+Compilation and hardware behavior require separate validation.
+
+--- a/net/netfilter/nf_tables_api.c
++++ b/net/netfilter/nf_tables_api.c
+@@ -9034,11 +9034,11 @@
+ {
+ 	int err;
+ 
+ 	err = flowtable->data.type->setup(&flowtable->data,
+ 					  ops->dev, FLOW_BLOCK_BIND);
+-	if (err < 0)
++	if (err < 0 && err != -EOPNOTSUPP)
+ 		return err;
+ 
+ 	err = nf_register_net_hook(net, ops);
+ 	if (!err)
+ 		return 0;

@@ -1,0 +1,22 @@
+From: OpenWrt kernel port maintainers
+Subject: [PATCH] M28C Linux 7.3 port: 103-kbuild-export-SUBARCH.patch
+
+Origin: OpenWrt generic/pending-6.18/103-kbuild-export-SUBARCH.patch
+Method: manual-rebase-reviewed-export-line. Regenerated against ordered Linux 7.3.6 candidate tree.
+Compilation and hardware behavior require separate validation.
+
+--- a/Makefile
++++ b/Makefile
+@@ -642,11 +642,11 @@
+ export RUSTC_BOOTSTRAP := 1
+ 
+ # Allows finding `.clippy.toml` in out-of-srctree builds.
+ export CLIPPY_CONF_DIR := $(srctree)
+ 
+-export ARCH SRCARCH CONFIG_SHELL BASH HOSTCC KBUILD_HOSTCFLAGS CROSS_COMPILE LD CC HOSTPKG_CONFIG
++export ARCH SRCARCH SUBARCH CONFIG_SHELL BASH HOSTCC KBUILD_HOSTCFLAGS CROSS_COMPILE LD CC HOSTPKG_CONFIG
+ export RUSTC RUSTDOC RUSTFMT RUSTC_OR_CLIPPY_QUIET RUSTC_OR_CLIPPY BINDGEN LLVM_LINK
+ export HOSTRUSTC KBUILD_HOSTRUSTFLAGS
+ export CPP AR NM STRIP OBJCOPY OBJDUMP READELF PAHOLE RESOLVE_BTFIDS LEX YACC AWK INSTALLKERNEL
+ export PERL PYTHON3 CHECK CHECKFLAGS MAKE UTS_MACHINE HOSTCXX
+ export KGZIP KBZIP2 KLZOP LZMA LZ4 XZ ZSTD TAR

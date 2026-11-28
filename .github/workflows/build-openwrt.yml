@@ -1,0 +1,602 @@
+name: 编译 OpenWrt M28C 固件
+
+# 说明：
+# - 源码来自上游 https://github.com/openwrt/openwrt.git（默认 main 分支）。
+# - 上游没有 Widora MangoPi M28C 设备，板级支持（内核 DTS / 设备定义 / U-Boot）
+#   由本仓库 board/m28c + scripts/apply-board-support.sh 注入。
+# - 内核默认跟随 kernel.org latest_mainline（包含 -rc，不回退旧系列）。
+#   跨系列先安装 kernel-ports/<series> 的 OpenWrt 配置和补丁移植集；缺失、未验证或冲突直接失败。
+#   DTS 优先用 board/m28c/kernel/<KERNEL_PATCHVER>/dts，否则使用 kernel/base/dts 并实际编译校验。
+# - 编译前会做 DTS 标签预检（scripts/check-dts-labels.sh），提前暴露上游 DTS 变化。
+
+on:
+  workflow_dispatch:
+    inputs:
+      openwrt_ref:
+        description: "OpenWrt 分支 / 标签 / 提交（默认 main；内核版本自动跟随，板级 DTS 按 KERNEL_PATCHVER 选择）"
+        required: true
+        default: "ce51f2ff0f34914f9c8d0fee7ef3bf6d2d292d20"
+        type: string
+
+      profile:
+        description: "编译配置方案"
+        required: true
+        default: "m28c"
+        type: choice
+        options:
+          - m28c
+
+      custom_config_repo:
+        description: "可选：私人 OpenWrt 配置仓库 URL；留空则只使用本地 files"
+        required: false
+        default: ""
+        type: string
+
+      custom_config_branch:
+        description: "私人配置仓库分支、标签或可拉取引用"
+        required: false
+        default: "main"
+        type: string
+
+      custom_config_required:
+        description: "私人配置仓库拉取失败时是否直接终止构建"
+        required: true
+        default: false
+        type: boolean
+
+      extra_feeds:
+        description: "可选：额外 feeds 源，每行一个 src-git 配置"
+        required: false
+        type: string
+
+      extra_packages:
+        description: "可选：额外软件包名称。前面加 - 表示禁用某个软件包"
+        required: false
+        type: string
+
+      extra_config:
+        description: "可选：追加到 profile 配置之后的原始 .config 配置行"
+        required: false
+        type: string
+
+      upload_packages:
+        description: "是否把 bin/packages 目录也作为构建产物上传"
+        required: true
+        default: false
+        type: boolean
+
+      verbose_fallback:
+        description: "编译失败后是否使用 make -j1 V=s 重新尝试并输出详细日志"
+        required: true
+        default: true
+        type: boolean
+
+      enable_bbrv3:
+        description: "启用内置 BBRv3 补丁；禁用则使用 OpenWrt 默认的 BBR v1"
+        required: true
+        default: true
+        type: boolean
+
+  workflow_call:
+    inputs:
+      openwrt_ref:
+        required: false
+        type: string
+        default: "ce51f2ff0f34914f9c8d0fee7ef3bf6d2d292d20"
+      profile:
+        required: false
+        type: string
+        default: "m28c"
+      custom_config_repo:
+        required: false
+        type: string
+        default: ""
+      custom_config_branch:
+        required: false
+        type: string
+        default: "main"
+      custom_config_required:
+        required: false
+        type: boolean
+        default: false
+      extra_feeds:
+        required: false
+        type: string
+        default: ""
+      extra_packages:
+        required: false
+        type: string
+        default: ""
+      extra_config:
+        required: false
+        type: string
+        default: ""
+      upload_packages:
+        required: false
+        type: boolean
+        default: false
+      verbose_fallback:
+        required: false
+        type: boolean
+        default: true
+      enable_bbrv3:
+        required: false
+        type: boolean
+        default: true
+    secrets:
+      CUSTOM_CONFIG_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  REPO_URL: https://github.com/openwrt/openwrt.git
+  OPENWRT_DIR: ${{ github.workspace }}/workdir/openwrt
+  PROJECT_DIR: ${{ github.workspace }}
+  TZ: Asia/Shanghai
+
+jobs:
+  build:
+    name: 编译 ${{ inputs.profile }} / ${{ inputs.openwrt_ref }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+
+    steps:
+      - name: 拉取当前项目仓库
+        uses: actions/checkout@v4
+
+      - name: 解析 OpenWrt 版本
+        id: resolve_ref
+        env:
+          OPENWRT_REF: ${{ inputs.openwrt_ref }}
+        run: |
+          set -eu
+
+          ref="${OPENWRT_REF:-main}"
+
+          case "$ref" in
+            -*)
+              echo "错误：OpenWrt 版本/引用不能以 '-' 开头：$ref"
+              exit 1
+              ;;
+            *[!A-Za-z0-9._/-]*)
+              echo "错误：OpenWrt 版本/引用包含非法字符：$ref"
+              echo "只允许字母、数字、点、下划线、短横线和斜杠。"
+              exit 1
+              ;;
+          esac
+
+          safe_ref="${ref//\//-}"
+
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          echo "safe_ref=$safe_ref" >> "$GITHUB_OUTPUT"
+
+          echo "当前选择的 OpenWrt 引用：$ref"
+
+      - name: 释放磁盘空间
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android || true
+          docker system prune -af || true
+          df -h
+
+      - name: 安装编译依赖
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential clang flex bison g++ gawk gcc-multilib g++-multilib \
+            gettext git libncurses-dev libssl-dev python3 python3-setuptools \
+            python3-pyelftools rsync swig unzip zlib1g-dev file wget curl ccache \
+            libelf-dev dwarves zstd zip tar xz-utils jq
+
+      - name: 拉取 OpenWrt 源码
+        env:
+          OPENWRT_REF: ${{ steps.resolve_ref.outputs.ref }}
+        run: |
+          set -eu
+          mkdir -p "$(dirname "$OPENWRT_DIR")"
+          git init "$OPENWRT_DIR"
+          cd "$OPENWRT_DIR"
+          git remote add origin "$REPO_URL"
+          git fetch --depth=1 origin "$OPENWRT_REF"
+          git checkout --detach FETCH_HEAD
+          git log --oneline -1
+
+      - name: 解析 kernel.org 最新 mainline
+        run: |
+          python3 scripts/kernel-release.py resolve \
+            --output kernel-mainline.json \
+            --reuse kernel-mainline.json
+
+      - name: 准备 OpenWrt mainline 内核移植集
+        run: python3 scripts/prepare-kernel-port.py "$OPENWRT_DIR" --lock kernel-mainline.json
+
+      - name: 应用已校验的 mainline 版本和源码哈希
+        run: bash scripts/sync-kernel-lock.sh "$OPENWRT_DIR"
+
+      - name: 打印 OpenWrt 内核信息
+        run: |
+          set -eu
+          kernel_patchver="$(
+            awk -F ':=' '/^KERNEL_PATCHVER:=/ { gsub(/[[:space:]]/, "", $2); print $2; exit }' \
+              "$OPENWRT_DIR/target/linux/rockchip/Makefile"
+          )"
+          if [ -z "$kernel_patchver" ]; then
+            echo "错误：无法从 target/linux/rockchip/Makefile 读取 KERNEL_PATCHVER。"
+            exit 1
+          fi
+
+          kernel_details="$OPENWRT_DIR/target/linux/generic/kernel-$kernel_patchver"
+          kernel_version=""
+          if [ -f "$kernel_details" ]; then
+            kernel_version="$(
+              sed -n "s/^LINUX_VERSION-${kernel_patchver}[[:space:]]*=[[:space:]]*//p" "$kernel_details" | head -n 1
+            )"
+          fi
+
+          echo "rockchip KERNEL_PATCHVER=$kernel_patchver"
+          echo "内核版本: ${kernel_patchver}${kernel_version:-（未知）}"
+          echo "板级支持会跟随 main 的内核版本自动选择 DTS 集（kernel/<版本>/dts 优先，否则 kernel/base）。"
+          if [ -d "board/m28c/kernel/$kernel_patchver/dts" ]; then
+            echo "DTS 来源: board/m28c/kernel/$kernel_patchver/dts（该版本专用副本）"
+          else
+            echo "DTS 来源: board/m28c/kernel/base/dts（通用基线，稍后由 DTS 标签预检确认兼容性）"
+          fi
+
+          {
+            echo "KERNEL_PATCHVER=$kernel_patchver"
+            echo "LINUX_VERSION=${kernel_patchver}${kernel_version}"
+          } >> "$GITHUB_ENV"
+
+      - name: 恢复源码下载缓存
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.OPENWRT_DIR }}/dl
+          key: openwrt-dl-${{ steps.resolve_ref.outputs.safe_ref }}-${{ hashFiles('feeds/*.feeds', 'feeds/package-sources.conf', 'board/**', 'local-packages/**') }}
+          restore-keys: |
+            openwrt-dl-${{ steps.resolve_ref.outputs.safe_ref }}-
+            openwrt-dl-
+
+      - name: 恢复 ccache 缓存
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.OPENWRT_DIR }}/.ccache
+          key: openwrt-ccache-${{ steps.resolve_ref.outputs.safe_ref }}-${{ inputs.profile }}-${{ hashFiles('profiles/**', 'configs/**', 'feeds/**', 'scripts/**', 'board/**', 'local-packages/**', 'files/**') }}
+          restore-keys: |
+            openwrt-ccache-${{ steps.resolve_ref.outputs.safe_ref }}-${{ inputs.profile }}-
+            openwrt-ccache-${{ steps.resolve_ref.outputs.safe_ref }}-
+
+      - name: 准备 feeds 和自定义软件包
+        env:
+          EXTRA_FEEDS: ${{ inputs.extra_feeds }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          chmod +x scripts/*.sh
+          scripts/add-feeds.sh "$OPENWRT_DIR"
+          cd "$OPENWRT_DIR"
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+          cd "$PROJECT_DIR"
+          scripts/prepare-packages.sh "$OPENWRT_DIR"
+          scripts/apply-compile-optimizations.sh "$OPENWRT_DIR"
+
+      - name: 注入 M28C 板级支持
+        run: |
+          set -eu
+          scripts/apply-board-support.sh "$OPENWRT_DIR"
+
+      - name: 修正 OpenWrt 的 dtc 检查项兼容性
+        run: |
+          set -eu
+          # 内核捆绑的 dtc 自 Linux 6.18 起不再有 graph_child_address 检查项，
+          # OpenWrt 的 include/image.mk 仍传 -Wno-graph_child_address，DTB 会直接
+          # 报 "FATAL ERROR: Unrecognized check name"。构建前去掉该参数。
+          scripts/apply-dtc-compat.sh "$OPENWRT_DIR"
+
+      - name: 应用内核补丁
+        run: |
+          set -eu
+          if [ "${{ inputs.enable_bbrv3 }}" = "true" ]; then
+            # 默认非严格模式：main 换内核且本仓库暂无对应 BBRv3 补丁集时，告警并回退 BBR v1，
+            # 而不是让整次构建失败。
+            scripts/stage-bbrv3-patches.sh "$OPENWRT_DIR"
+          else
+            echo "已禁用内置 BBRv3 补丁，将使用 OpenWrt 默认 BBR v1。"
+          fi
+          scripts/stage-kernel-patches.sh "$OPENWRT_DIR"
+
+      - name: 计算 BBRv3 实际生效状态
+        run: |
+          set -eu
+          if [ "${{ inputs.enable_bbrv3 }}" != "true" ]; then
+            echo "BBRV3_EFFECTIVE=false" >> "$GITHUB_ENV"
+            echo "BBRV3_SKIP_REASON=工作流显式关闭了 enable_bbrv3" >> "$GITHUB_ENV"
+            echo "BBRv3 未启用（enable_bbrv3=false）"
+          elif [ -f "$OPENWRT_DIR/.bbrv3-skipped" ]; then
+            echo "BBRV3_EFFECTIVE=false" >> "$GITHUB_ENV"
+            echo "BBRV3_SKIP_REASON=内核 ${LINUX_VERSION} 暂无本地 BBRv3 补丁集，已自动回退 BBR v1" >> "$GITHUB_ENV"
+            echo "::warning title=BBRv3 未生效::内核 ${LINUX_VERSION} 暂无本地 BBRv3 补丁集，已回退到 BBR v1"
+          else
+            echo "BBRV3_EFFECTIVE=true" >> "$GITHUB_ENV"
+            echo "BBRv3 已生效：内核 ${LINUX_VERSION} 的补丁集已放入 backport 目录"
+          fi
+
+      - name: 显示应用补丁后的 BBR 版本
+        run: |
+          set -eu
+          export BBR_VERSION_PHASE="应用补丁后的 BBR 版本"
+          if [ "$BBRV3_EFFECTIVE" = "true" ]; then
+            export BBR_VERSION_SOURCE_MODE="patch"
+          else
+            export BBR_VERSION_SOURCE_MODE="auto"
+            export BBR_VERSION_FALLBACK="1"
+            export BBR_VERSION_FALLBACK_SOURCE="OpenWrt 默认 tcp_bbr.c（BBR v1；${BBRV3_SKIP_REASON:-未启用 BBRv3}）"
+          fi
+          export BBR_VERSION_RECORD_FILE="$OPENWRT_DIR/.bbr-version.before"
+          scripts/show-bbr-version.sh "$OPENWRT_DIR"
+
+      - name: 放置自定义 overlay 文件
+        env:
+          CUSTOM_CONFIG_REPO_URL: ${{ inputs.custom_config_repo }}
+          CUSTOM_CONFIG_BRANCH: ${{ inputs.custom_config_branch }}
+          CUSTOM_CONFIG_REQUIRED: ${{ inputs.custom_config_required }}
+          CUSTOM_CONFIG_TOKEN: ${{ secrets.CUSTOM_CONFIG_TOKEN }}
+        run: |
+          set -eu
+          chmod +x scripts/prepare-overlay.sh
+          scripts/prepare-overlay.sh "$OPENWRT_DIR"
+
+      - name: 生成 .config 配置
+        env:
+          EXTRA_PACKAGES: ${{ inputs.extra_packages }}
+          EXTRA_CONFIG: ${{ inputs.extra_config }}
+        run: |
+          set -eu
+          scripts/generate-config.sh "$OPENWRT_DIR" "profiles/${{ inputs.profile }}"
+          cd "$OPENWRT_DIR"
+          make defconfig
+
+          # ---- 目标平台检查 ----
+          device_symbol='CONFIG_TARGET_rockchip_armv8_DEVICE_widora_mangopi-m28c=y'
+          if ! grep -qx "$device_symbol" .config; then
+            echo "错误：make defconfig 后未选中 M28C 设备（$device_symbol）。"
+            echo "请检查 board/m28c 板级支持是否成功注入："
+            echo "  grep -n 'widora_mangopi-m28c' target/linux/rockchip/image/armv8.mk"
+            exit 1
+          fi
+          if ! grep -qx 'CONFIG_TARGET_PROFILE="DEVICE_widora_mangopi-m28c"' .config; then
+            echo "警告：CONFIG_TARGET_PROFILE 不是 DEVICE_widora_mangopi-m28c，实际值如下："
+            grep -E '^CONFIG_TARGET_PROFILE=' .config || true
+          fi
+
+          grep -E 'CONFIG_TARGET_rockchip|CONFIG_TARGET_BOARD|CONFIG_TARGET_SUBTARGET|CONFIG_TARGET_PROFILE|CONFIG_TARGET_ROOTFS|CONFIG_TARGET_IMAGES_GZIP|CONFIG_KERNEL_(DEBUG_INFO|DEBUG_INFO_BTF|BPF_EVENTS|CGROUPS|CGROUP_BPF|XDP_SOCKETS)|CONFIG_PACKAGE_(luci|luci-base|luci-ssl|luci-i18n-base-zh-cn|luci-theme-argon|luci-app-argon-config|ttyd|luci-app-ttyd|qmodem|qmodem-smsd|qmodem-settings|luci-app-qmodem-next|momo|luci-app-momo|at-webserver|bpftool-full|kmod-tcp-bbr|kmod-sched|kmod-nft-tproxy|kmod-usb-serial-option|kmod-hwmon-pwmfan|aic8800.*|kmod-aic8800.*)' .config || true
+
+          # ---- U-Boot 变体检查：没选中就没有 u-boot-rockchip.bin，镜像阶段必失败 ----
+          if ! grep -qx 'CONFIG_PACKAGE_u-boot-mangopi-m28c-rk3528=y' .config; then
+            echo "错误：make defconfig 后未选中 U-Boot 变体 u-boot-mangopi-m28c-rk3528。"
+            echo "现有 u-boot 相关配置："
+            grep -E '^CONFIG_PACKAGE_u-boot|^# CONFIG_PACKAGE_u-boot' .config | head -20 || true
+            echo "uboot-rockchip/Makefile 尾部："
+            tail -n 45 package/boot/uboot-rockchip/Makefile || true
+            exit 1
+          fi
+          if ! grep -qx 'CONFIG_PACKAGE_trusted-firmware-a-rk3528=y' .config; then
+            echo "警告：trusted-firmware-a-rk3528 未被选中（u-boot 的 BL31 依赖它）"
+          fi
+          echo "OK: U-Boot 变体已选中"
+
+          # ---- 必需软件包检查：缺失就直接失败，避免浪费几小时编译 ----
+          required_packages="
+            luci
+            luci-base
+            luci-i18n-base-zh-cn
+            qmodem
+            qmodem-smsd
+            luci-app-qmodem-next
+            kmod-aic8800-sdio
+            kmod-nft-tproxy
+            kmod-tcp-bbr
+          "
+          missing=""
+          for package in $required_packages; do
+            if ! grep -qx "CONFIG_PACKAGE_${package}=y" .config; then
+              missing="$missing $package"
+            fi
+          done
+          if [ -n "$missing" ]; then
+            echo "错误：以下必需软件包未出现在 .config 中:$missing"
+            echo "常见原因：上游 feed 里没有该包（被 Kconfig 静默丢弃），或依赖不满足。"
+            echo "排查方法：cd workdir/openwrt && ./scripts/feeds list -r <包名>"
+            exit 1
+          fi
+
+          # ---- 可选软件包检查：只告警 ----
+          optional_packages="
+            momo
+            luci-app-momo
+            luci-i18n-momo-zh-cn
+            luci-theme-argon
+            luci-app-argon-config
+            luci-i18n-argon-config-zh-cn
+            luci-theme-aurora
+            luci-app-aurora-config
+            luci-i18n-aurora-config-zh-cn
+            luci-theme-material3
+            ttyd
+            luci-app-ttyd
+            mosdns
+            luci-app-mosdns
+            luci-i18n-mosdns-zh-cn
+            v2ray-geoip
+            v2ray-geosite
+            ddns-scripts
+            ddns-scripts-cloudflare
+            kmod-usb-net-huawei-cdc-ncm
+            kmod-usb-net-qmi-wwan
+            kmod-usb-net-cdc-mbim
+            bpftool-full
+            kmod-sched-bpf
+          "
+          missing_optional=""
+          for package in $optional_packages; do
+            if ! grep -qx "CONFIG_PACKAGE_${package}=y" .config; then
+              missing_optional="$missing_optional $package"
+            fi
+          done
+          if [ -n "$missing_optional" ]; then
+            echo "::warning title=可选软件包未启用::${missing_optional}"
+            echo "警告：以下可选软件包未被选中（上游 feed 可能没有该包）:${missing_optional}"
+          fi
+
+          # ---- 已禁用组件检查 ----
+          # 注意：ubus-at-daemon / sms-tool_q / modem_scan / tom_modem 是 qmodem 的
+          # 硬依赖，sms-forwarder-next 是 luci-app-qmodem-next 的依赖，不能再列为“禁用”。
+          disabled_packages="
+            luci-app-qmodem
+            qmodem_monitor
+            sms-forwarder
+            sms-tool
+            modemmanager
+            luci-proto-modemmanager
+            at-webserver
+            luci-app-at-webserver
+            luci-i18n-at-webserver-zh-cn
+            smartdns
+            luci-app-smartdns
+            luci-app-ddns
+            luci-proto-qmi
+            luci-proto-mbim
+          "
+          for package in $disabled_packages; do
+            if grep -Eq "^CONFIG_PACKAGE_${package}=(y|m)$" .config; then
+              echo "错误：已禁用的旧组件 ${package} 仍被选中。"
+              exit 1
+            fi
+          done
+
+          echo "OK: 配置检查通过"
+
+      - name: 内核预检（尽力准备内核并校验 DTS 标签）
+        run: |
+          # 注意：这里是“尽力而为”的预检，不阻塞构建。
+          # 上游 `target/linux/prepare` 在不同环境下可能不产出内核树（实测 CI 中会瞬时返回 0），
+          # 因此没拿到内核树时只告警并打印诊断，真正的 DTS 验证交给后续编译阶段。
+          set -u
+          cd "$OPENWRT_DIR"
+          kernel_ready=0
+          if make target/linux/prepare -j"$(nproc)" || make target/linux/prepare -j1 V=s; then
+            if compgen -G "build_dir/target-*/linux-*/arch/arm64/boot/dts/rockchip/rk3528.dtsi" >/dev/null; then
+              kernel_ready=1
+            fi
+          fi
+
+          cd "$PROJECT_DIR"
+          # 先确认板级 DTS 确实注入了（这一步很快，失败就是真问题）
+          dts_dir="$OPENWRT_DIR/target/linux/rockchip/files/arch/arm64/boot/dts/rockchip"
+          [ -f "$dts_dir/rk3528-mangopi-m28c.dts" ] || {
+            echo "错误：板级 DTS 未注入：$dts_dir/rk3528-mangopi-m28c.dts"
+            exit 1
+          }
+
+          if [ "$kernel_ready" -eq 1 ]; then
+            scripts/check-dts-labels.sh "$OPENWRT_DIR"
+          else
+            echo "::warning title=DTS 标签预检跳过::未拿到已准备的内核树，跳过标签预检；编译阶段会真正验证 DTS"
+            echo "--- 诊断信息 ---"
+            ls -d "$OPENWRT_DIR"/build_dir/* 2>/dev/null | head -5 || echo "(build_dir 为空)"
+            ls "$OPENWRT_DIR"/dl 2>/dev/null | head -5 || echo "(dl 为空)"
+            echo "--- make -n target/linux/prepare（前 30 行）---"
+            ( cd "$OPENWRT_DIR" && make -n target/linux/prepare 2>&1 | head -30 ) || true
+            echo "--- 诊断结束 ---"
+          fi
+
+      - name: 下载编译所需源码包
+        run: |
+          set -eu
+          cd "$OPENWRT_DIR"
+
+          # 内置 git 源码包先单独串行下载：并行下载失败时真实错误会被 subdir 包装吞掉，
+          # 只剩一句 "package/local/aic8800 failed to build"，-j1 V=s 能直接看到原因。
+          if ! make -j1 V=s package/local/aic8800/download; then
+            echo "::error title=aic8800 源码下载失败::看上方 V=s 输出（哈希/网络/API 限流）"
+            exit 1
+          fi
+          ls "$OPENWRT_DIR"/dl | grep -qi '^aic8800' || {
+            echo "::error title=aic8800 源码包缺失::dl/ 中没有 aic8800 源码包"
+            exit 1
+          }
+
+          make download -j"$(nproc)" || make download -j1 V=s
+
+      - name: 编译固件
+        env:
+          VERBOSE_FALLBACK: ${{ inputs.verbose_fallback }}
+        run: |
+          set -eu
+          cd "$OPENWRT_DIR"
+          if ! make -j"$(nproc)"; then
+            if [ "$VERBOSE_FALLBACK" = "true" ]; then
+              make -j1 V=s
+            else
+              exit 1
+            fi
+          fi
+
+      - name: 显示并对比固件编译后的 BBR 版本
+        run: |
+          set -eu
+          export BBR_VERSION_PHASE="固件编译后的 BBR 版本"
+          export BBR_VERSION_SOURCE_MODE="source"
+          if [ "$BBRV3_EFFECTIVE" != "true" ]; then
+            export BBR_VERSION_FALLBACK="1"
+            export BBR_VERSION_FALLBACK_SOURCE="OpenWrt 默认 tcp_bbr.c（BBR v1；${BBRV3_SKIP_REASON:-未启用 BBRv3}；没有 BBR_VERSION 宏）"
+          fi
+          export BBR_VERSION_EXPECT_FILE="$OPENWRT_DIR/.bbr-version.before"
+          scripts/show-bbr-version.sh "$OPENWRT_DIR"
+
+      - name: 收集固件产物
+        env:
+          OPENWRT_REF: ${{ steps.resolve_ref.outputs.ref }}
+          SAFE_REF: ${{ steps.resolve_ref.outputs.safe_ref }}
+        run: |
+          set -eu
+          out="$PROJECT_DIR/artifacts/openwrt-${SAFE_REF}-${{ inputs.profile }}"
+          mkdir -p "$out/targets"
+          cp "$OPENWRT_DIR/.config" "$out/config.build"
+          rsync -a "$OPENWRT_DIR/bin/targets/" "$out/targets/"
+          if [ "${{ inputs.upload_packages }}" = "true" ] && [ -d "$OPENWRT_DIR/bin/packages" ]; then
+            mkdir -p "$out/packages"
+            rsync -a "$OPENWRT_DIR/bin/packages/" "$out/packages/"
+          fi
+          {
+            echo "OpenWrt ref: ${OPENWRT_REF}"
+            echo "Kernel: ${LINUX_VERSION:-unknown}"
+            echo "Profile: ${{ inputs.profile }}"
+            echo "Device: widora_mangopi-m28c"
+            echo "BBRv3 effective: ${BBRV3_EFFECTIVE:-unknown}"
+            echo "Build date: $(date -Is)"
+          } > "$out/BUILD-INFO.txt"
+          find "$out" -type f \( -name "*.buildinfo" -o -name "*.manifest" -o -name "sha256sums" -o -name "*.json" \) | sort || true
+
+      - name: 保存源码下载缓存
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.OPENWRT_DIR }}/dl
+          key: openwrt-dl-${{ steps.resolve_ref.outputs.safe_ref }}-${{ hashFiles('feeds/*.feeds', 'feeds/package-sources.conf', 'board/**', 'local-packages/**') }}
+
+      - name: 保存 ccache 缓存
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.OPENWRT_DIR }}/.ccache
+          key: openwrt-ccache-${{ steps.resolve_ref.outputs.safe_ref }}-${{ inputs.profile }}-${{ hashFiles('profiles/**', 'configs/**', 'feeds/**', 'scripts/**', 'board/**', 'local-packages/**', 'files/**') }}
+
+      - name: 上传固件
+        uses: actions/upload-artifact@v4
+        with:
+          name: openwrt-${{ github.run_number }}-${{ inputs.profile }}-${{ steps.resolve_ref.outputs.safe_ref }}
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 14

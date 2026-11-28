@@ -1,0 +1,1214 @@
+{
+  "baseline": "Linux 7.3.6 vanilla",
+  "source": "lab-baseline/linux-7.3.6/openwrt/target/linux/generic/pending-6.18",
+  "scope": "Explicit minimal M28C/OpenWrt pending candidate set",
+  "validation": "Exact complete old-hunk match, or named manual rebase against unique reviewed 7.3 anchor; generated with 5 context lines and no fuzz. No compilation/runtime validation.",
+  "patches": [
+    {
+      "patch": "100-compiler.h-only-include-asm-rwonce.h-for-kernel-code.patch",
+      "method": "full-context-exact-match",
+      "source_sha256": "ce5b5330e16b6ff718367bf9762f5d20622d080ffe9ba86b3d836aa81e64f88e",
+      "files": [
+        "include/linux/compiler.h"
+      ]
+    },
+    {
+      "patch": "103-kbuild-export-SUBARCH.patch",
+      "method": "manual-rebase-reviewed-export-line",
+      "source_sha256": "9fb3b771770cdf58e6907811dcfa4875863ea4098631d463b6bd117180f9daca",
+      "files": [
+        "Makefile"
+      ]
+    },
+    {
+      "patch": "206-kbuild-map-the-kernel-tree-for-external-modules.patch",
+      "method": "manual-rebase-reviewed-anchor",
+      "source_sha256": "b12dadc9ee134a19d5594eae32fc72c9bc2dbd9b072d17e472a058a8f5d4dd9c",
+      "files": [
+        "Makefile"
+      ]
+    },
+    {
+      "patch": "240-remove-unsane-filenames-from-deps_initramfs-list.patch",
+      "method": "full-context-exact-match",
+      "source_sha256": "d499b787b82fdfc8e151d56ecd69ae5f893a31cec3d6d96243db424187c44d3a",
+      "files": [
+        "usr/Makefile"
+      ]
+    },
+    {
+      "patch": "250-kernel-fork-Increase-minimum-number-of-allowed-threa.patch",
+      "method": "full-context-exact-match",
+      "source_sha256": "910d82e92f8fad218bddfa481d7a811b99ac84b7df24a80d2b747937bd4b00fe",
+      "files": [
+        "kernel/fork.c"
+      ]
+    },
+    {
+      "patch": "600-netfilter_conntrack_flush.patch",
+      "method": "full-context-exact-match",
+      "source_sha256": "2d5f0ac9a6df84757ecd4d0e87c36482339763f6e29bb611dbcc757e00a17b96",
+      "files": [
+        "net/netfilter/nf_conntrack_standalone.c"
+      ]
+    },
+    {
+      "patch": "630-packet_socket_type.patch",
+      "method": "full-context-exact-match",
+      "source_sha256": "a5d244ca80c0f07d960ce2c0cc15d5780090b40215ffc84ce44cfda216e8c3bb",
+      "files": [
+        "include/uapi/linux/if_packet.h",
+        "net/packet/af_packet.c",
+        "net/packet/internal.h"
+      ]
+    },
+    {
+      "patch": "655-increase_skb_pad.patch",
+      "method": "full-context-exact-match",
+      "source_sha256": "ad117c19feaff22478c746c37280f62367052010268bdfcefe6c309b12b45999",
+      "files": [
+        "include/linux/skbuff.h"
+      ]
+    },
+    {
+      "patch": "670-ipv6-allow-rejecting-with-source-address-failed-policy.patch",
+      "method": "full-context-exact-match",
+      "source_sha256": "ffbcc4ccf159920ca4a05b175061c06158abece381fb35010d566d677e6a5a0b",
+      "files": [
+        "include/net/netns/ipv6.h",
+        "include/uapi/linux/fib_rules.h",
+        "include/uapi/linux/rtnetlink.h",
+        "net/ipv4/fib_semantics.c",
+        "net/ipv4/fib_trie.c",
+        "net/ipv4/ipmr.c",
+        "net/ipv6/fib6_rules.c",
+        "net/ipv6/ip6mr.c",
+        "net/ipv6/route.c"
+      ]
+    },
+    {
+      "patch": "671-net-provide-defines-for-_POLICY_FAILED-until-all-cod.patch",
+      "method": "full-context-exact-match",
+      "source_sha256": "7a951aadf7687b1fb9167ba6a120685ff3398847ea682ad8a9c05bae8d5131b8",
+      "files": [
+        "include/uapi/linux/fib_rules.h",
+        "include/uapi/linux/icmpv6.h",
+        "include/uapi/linux/rtnetlink.h"
+      ]
+    },
+    {
+      "patch": "681-net-remove-NETIF_F_GSO_FRAGLIST-from-NETIF_F_GSO_SOF.patch",
+      "method": "full-context-exact-match",
+      "source_sha256": "6f9cfd64d0f7d372f362a09a3accc35c420301f6deadc4f763742746d3dbbc0d",
+      "files": [
+        "drivers/net/dummy.c",
+        "drivers/net/loopback.c",
+        "drivers/net/macvlan.c",
+        "include/linux/netdev_features.h",
+        "net/8021q/vlan.h",
+        "net/8021q/vlan_dev.c",
+        "net/core/sock.c",
+        "net/mac80211/ieee80211_i.h",
+        "net/openvswitch/vport-internal_dev.c"
+      ]
+    },
+    {
+      "patch": "683-of_net-add-mac-address-to-of-tree.patch",
+      "method": "full-context-exact-match",
+      "source_sha256": "70089bfc903b02dd2c450643875f2c1a57dd7d472ec53188e1ff710953a53361",
+      "files": [
+        "net/core/of_net.c"
+      ]
+    },
+    {
+      "patch": "700-netfilter-nft_flow_offload-handle-netdevice-events-f.patch",
+      "method": "full-context-exact-match",
+      "source_sha256": "f11c3601e2f44a6e05ef31f0d4de1a0b1b9fed7ad29e209513d56c4c9b85acde",
+      "files": [
+        "net/netfilter/nf_flow_table_core.c",
+        "net/netfilter/nft_flow_offload.c"
+      ]
+    },
+    {
+      "patch": "701-netfilter-nf_tables-ignore-EOPNOTSUPP-on-flowtable-d.patch",
+      "method": "full-context-exact-match",
+      "source_sha256": "79592c7c64874e574ed35b74a4d5f1eeef1373fdadce5773bca5fee0071fc717",
+      "files": [
+        "net/netfilter/nf_tables_api.c"
+      ]
+    },
+    {
+      "patch": "792-wireguard-socket-fix-sticky-source-address-on-p2p.patch",
+      "method": "full-context-exact-match",
+      "source_sha256": "9312fab4f20deb8856cc16525f59c80f27913e0d665ff270591c902f53b31a80",
+      "files": [
+        "drivers/net/wireguard/socket.c"
+      ]
+    }
+  ],
+  "unresolved": [],
+  "optional_not_selected": [
+    {
+      "patch": "150-bridge_allow_receiption_on_disabled_port.patch",
+      "reason": "Optional local-delivery behavior for STP-disabled bridge ports; not a boot/network prerequisite demonstrated by M28C config."
+    },
+    {
+      "patch": "151-net-bridge-do-not-send-arp-replies-if-src-and-target.patch",
+      "reason": "Optional proxy-ARP duplicate-address-detection workaround; not needed for normal M28C bridging/routing and not claimed merged upstream."
+    },
+    {
+      "patch": "203-kallsyms_uncompressed.patch",
+      "reason": "Intentionally omitted; parent removes OpenWrt CONFIG_KERNEL_KALLSYMS_UNCOMPRESSED injection and keeps stock compressed kallsyms."
+    }
+  ],
+  "not_selected": [
+    {
+      "patch": "102-MIPS-only-process-negative-stack-offsets-on-stack-tr.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "111-watchdog-max63xx_wdt-Add-support-for-specifying-WDI-.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "140-jffs2-use-.rename2-and-add-RENAME_WHITEOUT-support.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "141-jffs2-add-RENAME_EXCHANGE-support.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "142-jffs2-add-splice-ops.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "150-bridge_allow_receiption_on_disabled_port.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "151-net-bridge-do-not-send-arp-replies-if-src-and-target.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "190-rtc-rs5c372-support_alarms_up_to_1_week.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "191-rtc-rs5c372-let_the_alarm_to_be_used_as_wakeup_source.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "200-ARM-9404-1-arm32-fix-boot-hang-with-HAVE_LD_DEAD_COD.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "203-kallsyms_uncompressed.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "205-backtrace_module_info.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "270-platform-mikrotik-build-bits.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "300-mips_expose_boot_raw.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "301-MIPS-Add-barriers-between-dcache-icache-flushes.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "302-mips_no_branch_likely.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "303-MIPS-vdso-keep-the-prefix-map-flags.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "304-LoongArch-vdso-keep-the-prefix-map-flags.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "305-powerpc-build-the-vDSO-after-the-stack-protector-flags.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "308-mips32r2_tune.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "310-arm_module_unresolved_weak_sym.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "330-MIPS-kexec-Accept-command-line-parameters-from-users.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "342-powerpc-Enable-kernel-XZ-compression-option-on-PPC_8.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "343-powerpc-lib-prefetch-ahead-in-__csum_partial.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "344-MIPS-lib-use-maddu-and-prefetch-in-csum_partial.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "350-mips-kernel-fix-detect_memory_region-function.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "400-mtd-mtdsplit-support.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "402-mtd-spi-nor-write-support-for-minor-aligned-partitions.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "417-mtd-spi-nand-macronix-disable-continuous-read-for-MX.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "420-mtd-redboot_space.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "430-mtd-add-myloader-partition-parser.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "431-mtd-bcm47xxpart-check-for-bad-blocks-when-calculatin.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "432-mtd-bcm47xxpart-detect-T_Meter-partition.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "435-mtd-add-routerbootpart-parser-config.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "450-block-allow-setting-partition-of_node.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "451-block-partitions-of-assign-Device-Tree-node-to-parti.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "452-partitions-efi-apply-Linux-code-style.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "453-partitions-efi-allow-assigning-partition-Device-Tree.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "454-block-add-support-for-notifications.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "455-block-add-new-genhd-flag-GENHD_FL_NVMEM.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "456-nvmem-implement-block-NVMEM-provider.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "457-mmc-block-set-GENHD_FL_NVMEM.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "460-mtd-cfi_cmdset_0002-no-erase_suspend.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "461-mtd-cfi_cmdset_0002-add-buffer-write-cmd-timeout.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "476-mtd-spi-nor-add-eon-en25q128.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "477-mtd-spi-nor-add-eon-en25qx128a.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "479-mtd-spi-nor-add-xtx-xt25f128b.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "481-mtd-spi-nor-add-support-for-Gigadevice-GD25D05.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "482-mtd-spi-nor-add-gd25q512.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "484-mtd-spi-nor-add-esmt-f25l16pa.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "485-mtd-spi-nor-add-xmc-xm25qh128c.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "487-mtd-spinand-Add-support-for-Etron-EM73D044VCx.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "488-mtd-spi-nor-add-xmc-xm25qh64c.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "490-ubi-auto-attach-mtd-device-named-ubi-or-data-on-boot.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "491-ubi-auto-create-ubiblock-device-for-rootfs.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "492-try-auto-mounting-ubi0-rootfs-in-init-do_mounts.c.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "493-ubi-set-ROOT_DEV-to-ubiblock-rootfs-if-unset.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "494-mtd-ubi-add-EOF-marker-support.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "496-dt-bindings-add-bindings-for-mtd-concat-devices.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "497-mtd-mtdconcat-add-dt-driver-for-concat-devices.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "500-fs_cdrom_dependencies.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "510-block-add-uImage.FIT-subimage-block-driver.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "511-init-bypass-device-lookup-for-dev-fit-rootfs.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "530-jffs2_make_lzma_available.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "532-jffs2_eofdetect.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "550-drm-amd-display-fix-frame-size-warning.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "640-net-bridge-fix-switchdev-host-mdb-entry-updates.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "641-net-bridge-switchdev-Don-t-drop-packets-between-port.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "642-net-bridge-switchdev-add-br_switchdev_fdb_find_port.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "643-net-dsa-fix-host-fdb-refcount-when-a-bridge-fdb-entry-roams.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "644-net-dsa-pass-bridge-VLAN-protocol-changes-to-drivers.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "645-net-dsa-pass-bridge-multicast-snooping-changes-to-drivers.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "666-Add-support-for-MAP-E-FMRs-mesh-mode.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "702-net-ethernet-mtk_eth_soc-enable-threaded-NAPI.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "703-phy-add-detach-callback-to-struct-phy_driver.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "704-net-dsa-support-EPROBE_DEFER-when-reading-the-port-M.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "705-net-dsa-tag_mtk-add-padding-for-tx-packets.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "706-net-phy-populate-host_interfaces-when-attaching-PHY.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "707-net-pcs-pcs-mtk-lynxi-fix-bpi-r3-serdes-configuratio.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "708-00-net-mlx5e-ignore-FLOW_ACTION_PRIORITY-on-flowtable-offload.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "708-netfilter-flowtable-carry-a-priority-into-the-offload.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "708-netfilter-flowtable-tear-down-direct-xmit-flows-when.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "709-netfilter-flowtable-advertise-the-vlan-match-in-used_keys.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "710-bridge-add-knob-for-filtering-rx-tx-BPDU-pack.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "711-01-net-dsa-qca8k-implement-lag_fdb_add-del-ops.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "711-02-net-dsa-qca8k-enable-flooding-to-both-CPU-port.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "711-03-net-dsa-qca8k-add-support-for-port_change_master.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "711-04-net-dsa-qca8k-skip-host-FDB-entries-on-CPU-ports-purge-stale.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "711-05-net-dsa-qca8k-fall-back-to-ethernet-ports-node-name-.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "711-06-net-dsa-qca8k-support-PHY-to-PHY-CPU-link.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "711-07-net-dsa-qca8k-use-correct-CPU-port-when-having-multi.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "711-08-net-dsa-qca8k-implement-ds-ops-preferred_default_loc.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "712-net-dsa-qca8k-enable-assisted-learning-on-CPU-port.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "713-net-phy-c45-check-validity-of-10GbE-link-partner.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "715-net-phy-aquantia-add-support-for-CUX3410.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "720-01-net-phy-realtek-use-genphy_soft_reset-for-2.5G-PHYs.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "720-03-net-phy-realtek-make-sure-paged-read-is-protected-by.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "720-04-net-phy-realtek-setup-aldps.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "720-05-net-phy-realtek-detect-early-version-of-RTL8221B.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "720-06-net-phy-realtek-mark-existing-MMDs-as-present.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "720-07-net-phy-realtek-disable-MDIO-broadcast.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "720-08-net-phy-realtek-rate-adapter-in-C22-mode.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "721-01-net-phy-realtek-apply-SerDes-lane-polarity-on-RTL8261.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "721-02-net-phy-realtek-add-LED-support-for-RTL8261C-D.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "731-net-permit-ieee80211_ptr-even-with-no-CFG82111-suppo.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "732-00-net-ethernet-mtk_eth_soc-compile-out-netsys-v2-code-.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "732-01-net-ethernet-mtk_eth_soc-work-around-issue-with-send.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "732-03-net-ethernet-mtk_eth_soc-optimize-dma-ring-address-i.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "732-04-net-ethernet-mtk_eth_soc-shrink-struct-mtk_tx_buf.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "732-05-net-ethernet-mtk_eth_soc-add-support-for-sending-fra.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "733-01-net-ethernet-mtk_eth_soc-use-napi_build_skb.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "734-net-ethernet-mediatek-enlarge-DMA-reserve-buffer.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "736-03-net-ethernet-mtk_eth_soc-improve-keeping-track-of-of.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "736-04-net-ethernet-mediatek-fix-ppe-flow-accounting-for-L2.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "736-05-net-ethernet-mtk_eth_soc-zero-initialize-PPE-flow-ta.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "737-01-net-phylink-keep-and-use-MAC-supported_interfaces-in.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "737-02-net-phylink-introduce-internal-phylink-PCS-handling.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "737-03-net-pcs-implement-Firmware-node-support-for-PCS-driv.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "737-04-net-phylink-save-phylink-instance-fwnode-on-phylink_.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "737-05-net-phylink-support-PCS-provider-release.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "737-06-net-phylink-support-late-PCS-provider-attach.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "737-07-net-phylink-add-.pcs_link_down-PCS-OP.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "737-08-dt-bindings-net-ethernet-controller-permit-to-define.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "737-09-net-ethernet-mtk_eth_soc-improve-probe-deferal.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "737-10-net-ethernet-mtk_eth_soc-add-paths-and-SerDes-modes-.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "738-01-net-ethernet-mtk_eth_soc-reduce-rx-ring-size-for-older.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "738-02-net-ethernet-mtk_eth_soc-do-not-enable-page-pool-sta.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "739-03-net-pcs-pcs-mtk-lynxi-add-platform-driver-for-MT7988.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "739-04-dt-bindings-net-pcs-add-bindings-for-MediaTek-USXGMI.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "739-05-net-pcs-add-driver-for-MediaTek-USXGMII-PCS.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "740-net-phy-motorcomm-Add-missing-include.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "741-net-phy-broadcom-update-dependency-condition.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "742-net-phy-realtek-add-5G-and-10G-PHY-support.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "743-net-phy-realtek-reset-RTL8261N-USXGMII-SerDes-on-lin.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "744-net-phy-realtek-register-hwmon-thermal-zone.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "750-net-sfp-add-quirk-for-QINIYEK-BJ-SFP-10G-T-copper-SF.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "751-net-sfp-add-quirk-for-TP-LINK-SM410U.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "752-net-sfp-add-LED-triggers-for-module-state-and-faults.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "753-net-sfp-add-quirk-for-ZYXEL-PMG3000-D20B.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "760-00-net-dsa-mxl862xx-wait-for-firmware-boot-time-configu.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "760-01-net-dsa-mxl862xx-add-SerDes-ethtool-statistics.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "760-02-dsa-add-devlink-flash_update-callback-to-dsa.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "760-03-dsa-mxl862xx-add-SMDIO-clause-22-register-ac.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "760-04-driver-core-add-device_schedule_reprobe.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "760-05-dsa-mxl862xx-add-devlink-flash_update-and-in.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "760-06-dsa-mxl862xx-recover-switch-stuck-in-MCUboot.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "760-07-net-dsa-tag_mxl862xx-leave-offload_fwd_mark-unset-on.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "760-08-net-dsa-mxl862xx-trap-link-local-and-multicast-snoop.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "760-09-net-dsa-mxl862xx-warn-about-old-firmware-default-PCE.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "760-10-net-dsa-add-802.1Q-VLAN-based-tag-driver-for-MxL862x.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "760-11-net-dsa-mxl862xx-add-link-aggregation-support.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "760-12-net-dsa-mxl862xx-add-support-for-mirror-port.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "760-13-net-dsa-mxl862xx-implement-port-MTU-configuration.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "760-14-net-dsa-mxl862xx-support-BR_HAIRPIN_MODE-bridge-flag.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "760-15-net-dsa-mxl862xx-support-BR_ISOLATED-bridge-flag.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "760-16-DO-NOT-SUBMIT-net-dsa-mxl862xx-re-introduce-PCE-work.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "760-17-DO-NOT-SUBMIT-net-dsa-mxl862xx-legacy-SFP-API-fallba.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "760-18-DO-NOT-SUBMIT-net-dsa-mxl862xx-increase-CMD-timeout.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "780-ARM-kirkwood-add-missing-linux-if_ether.h-for-ETH_AL.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "790-bus-mhi-core-add-SBL-state-callback.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "791-tg3-Fix-DMA-allocations-on-57766-devices.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "793-01-net-ethernet-mtk_wed-skip-ring-reset-in-wdma_tx_ring.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "793-02-net-ethernet-mtk_wed-fix-reset-condition-for-rx-wdma.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "793-03-net-ethernet-mtk_wed-free-up-rings-during-detach.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "793-04-net-ethernet-mtk_wed-setup-WDMA_RING_TX-0-for-non-DB.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "794-net-ethernet-mtk_wed-bypass-the-RROQM-when-hw_rro-is.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "795-01-net-ethernet-mtk_ppe_offload-use-rhashtable_lookup_f.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "795-02-net-ethernet-mtk_ppe-set-tport_idx-on-netsys_v3-for-.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "795-03-net-ethernet-mtk_ppe_offload-set-output-device-befor.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "795-04-net-ethernet-mtk_eth_soc-per-SoC-QDMA-TX-queue-count.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "795-05-net-ethernet-mtk_eth_soc-add-per-conduit-DSA-user-po.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "795-06-net-ethernet-mtk_eth_soc-use-DSA-queue-map-in-TX-pat.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "795-07-net-ethernet-mtk_ppe_offload-use-DSA-queue-map-in-fl.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "795-08-net-dsa-tag_mxl862xx_8021q-set-skb-queue_mapping-to-.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "795-09-net-ethernet-mtk_ppe-offload-flows-to-MxL862xx-switc.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "796-dt-bindings-wireless-ath12k-drop-qcom-ath12k-cali.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "797-00-wifi-cfg80211-add-the-flow-key-and-flow-description-.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "797-01-net-ethernet-mtk_eth_soc-query-the-wireless-driver-f.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "797-02-net-ethernet-mtk_eth_soc-report-the-idle-time-of-off.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "798-net-ethernet-mtk_wed-free-the-hw_rro-buffers-once-in.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "799-01-net-ethernet-mtk_wed-clear-the-rx-buffer-pointers-af.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "799-02-net-ethernet-mtk_wed-free-the-rx-buffers-when-the-wo.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "799-03-net-ethernet-mtk_wed-handle-a-failed-init_rx_buf.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "799-net-ethernet-mtk_wed-attach-a-PCIe-device-of-domain-.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "800-bcma-get-SoC-device-struct-copy-its-DMA-params-to-th.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "801-01-net-phy-add-PHY_DETACH_NO_HW_RESET-PHY-flag.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "801-02-net-phy-as21xxx-add-flag-PHY_DETACH_NO_HW_RESET.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "802-01-net-phy-as21xxx-handle-corner-case-with-link-and-aut.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "802-02-net-phy-as21xxx-fix-read_status-speed-handling.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "802-03-net-phy-as21xxx-force-C45-OPs-for-AUTONEG.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "802-OPP-Provide-old-opp-to-config_clks-on-_set_opp.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "803-rust-opp-pass-old-opp-to-config_clks.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "804-net-phy-as21xxx-implement-read-workaround-for-C45-re.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "804-nvmem-core-support-mac-base-fixed-layout-cells.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "805-01-nvmem-u-boot-env-post-process-ignore-quotes.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "805-02-nvmem-u-boot-env-post-process-more-macaddr-names.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "805-03-nvmem-u-boot-env-post-process-ethaddr-numbered.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "805-04-nvmem-u-boot-env-post-process-radioaddr-numbered.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "809-01-nvmem-core-generalize-mac-base-cells-handling.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "809-02-nvmem-layouts-add-support-for-ascii-env-driver.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "809-03-nvmem-layouts-ascii-env-handle-CRLF-while-parsing.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "810-pci_disable_common_quirks.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "811-pci_disable_usb_common_quirks.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "812-PCI-sysfs-enforce-single-creation-of-sysfs-entry-for.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "830-01-mailbox-qcom-share-TME-L-QMP-client-header.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "830-02-dt-bindings-remoteproc-qcom-document-hexagon-based-wcss-secure-pil.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "830-03-remoteproc-qcom-add-hexagon-based-wcss-secure-pil-driver.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "830-04-remoteproc-qcom-wcss-sec-add-split-firmware-support.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "830-05-dt-bindings-remoteproc-wcss-sec-describe-split-firmware.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "834-ledtrig-libata.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "835-01-leds-trigger-netdev-put-netdev-on-activate-error-path.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "835-02-leds-trigger-netdev-access-net-dev-under-trigger-data-lock-in-the-worker.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "835-03-leds-trigger-netdev-fix-sysfs-update-group-races.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "835-04-leds-trigger-netdev-report-invalid-interval-to-user-space.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "835-05-leds-trigger-netdev-serialize-mode-interval-stores-with-trigger-lock.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "840-hwrng-bcm2835-set-quality-to-1000.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "850-0023-PCI-aardvark-Make-main-irq_chip-structure-a-static-d.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "860-01-media-az6007-fix-CAM-status-polling-after-disconnect.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "860-02-media-az6007-propagate-USB-errors-from-I2C-transfers.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "860-03-media-drxk-stop-retrying-after-disconnect.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "860-04-media-drxk-stop-accessing-a-disconnected-device.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "860-05-media-dvb-core-dmxdev-wake-up-readers-on-release.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "860-06-media-dvb-core-wake-up-CA-users-on-release.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "880-01-dt-bindings-input-touchscreen-hynitron-cst816x-axes-.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "880-02-Input-hynitron-cst816x-respect-touchscreen-DT-proper.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "880-03-Input-hynitron-cst816x-release-gesture-keys.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "880-04-Input-hynitron-cst816x-time-out-gesture-key-release.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "880-05-Input-hynitron-cst816x-set-INPUT_PROP_DIRECT.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "880-leds-st1202-add-hardware-accelerated-blink-support.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "890-usb-serial-add-support-for-CH348.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "895-00-net-pse-pd-fix-out-of-bounds-bitmap-access-in-pse_isr-on-32-bit.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "895-00a-net-pse-pd-disable-IRQ-before-freeing-PI-data-in-unregister.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "895-00b-net-pse-pd-guard-against-freed-PI-data-on-regulator-disable.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "896-01-net-pse-pd-add-notifier-chain-for-controller-lifecyc.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "896-02-net-pse-pd-fire-lifecycle-events-on-controller-regis.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "896-03-net-phy-own-phydev-psec-via-PSE-notifier-and-remove-.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "897-00-dt-bindings-net-pse-pd-add-poll-interval-ms.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "897-01-net-pse-pd-add-devm_pse_poll_helper.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "897-02-net-pse-pd-add-LED-trigger-support.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "897-03-net-pse-pd-add-fault-LED-trigger.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "897-04-dt-bindings-net-pse-pd-skyworks-si3474-add-interrupts.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "897-05-net-pse-pd-si3474-report-over-current-faults-via-INTb.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "900-net-ag71xx-fix-qca9530-and-qca9550-mdio-probe.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "920-mangle_bootargs.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "936-bus-mhi-host-pci_generic-Disable-doorbell-burst-mode-for-Quectel-RM500Q-AE.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "967-27-net-dsa-yt92xx-Add-support-for-Motorcomm-YT922x.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "967-36-net-phy-Add-driver-for-Motorcomm-Quad-2.5GbE-phy.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "967-40-net-dsa-yt922x-add-selectable-four-byte-port-tag.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "967-41-net-mediatek-ppe-support-yt922x-four-byte-port-tag.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "967-42-net-dsa-yt922x-add-hardware-bridge-offload.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "967-43-net-mediatek-ppe-match-yt922x-bridge-flows.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "967-44-net-mediatek-ppe-retire-expired-bridge-subflow.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "967-45-net-dsa-yt922x-add-unicast-fdb-management.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "967-46-net-dsa-yt922x-track-default-vid-fdb-aliases.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "967-48-net-dsa-yt922x-complete-clause22-pcs-negotiation.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "967-49-net-dsa-yt922x-offload-multicast-database.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "967-50-net-dsa-yt922x-add-8021q-vlan-offload.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "967-51-net-dsa-yt922x-ignore-auxiliary-vid0-fdb.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "967-52-net-dsa-yt922x-sync-mdb-with-bridge-snooping.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "967-53-net-ethernet-mediatek-keep-yt922x-vlan-flows-in-software.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "967-54-net-dsa-yt922x-apply-the-board-mdi-swap.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    },
+    {
+      "patch": "967-55-net-dsa-yt922x-expose-mib-statistics.patch",
+      "reason": "Outside explicit minimal M28C candidate set; not classified as upstream-merged."
+    }
+  ]
+}

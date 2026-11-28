@@ -1,0 +1,22 @@
+From: OpenWrt kernel port maintainers
+Subject: [PATCH] M28C Linux 7.3 port: 655-increase_skb_pad.patch
+
+Origin: OpenWrt generic/pending-6.18/655-increase_skb_pad.patch
+Method: full-context-exact-match. Regenerated against ordered Linux 7.3.6 candidate tree.
+Compilation and hardware behavior require separate validation.
+
+--- a/include/linux/skbuff.h
++++ b/include/linux/skbuff.h
+@@ -3325,11 +3325,11 @@
+  * to reduce average number of cache lines per packet.
+  * get_rps_cpu() for example only access one 64 bytes aligned block :
+  * NET_IP_ALIGN(2) + ethernet_header(14) + IP_header(20/40) + ports(8)
+  */
+ #ifndef NET_SKB_PAD
+-#define NET_SKB_PAD	max(32, L1_CACHE_BYTES)
++#define NET_SKB_PAD	max(64, L1_CACHE_BYTES)
+ #endif
+ 
+ int ___pskb_trim(struct sk_buff *skb, unsigned int len);
+ 
+ static inline void __skb_set_length(struct sk_buff *skb, unsigned int len)

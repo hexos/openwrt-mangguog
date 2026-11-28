@@ -1,0 +1,67 @@
+Subject: [PATCH] dt-bindings: thermal: add RK3528 TSADC support
+
+Extend the Rockchip TSADC binding for RK3528 clocks, calibration sensor and power domain.
+
+--- a/Documentation/devicetree/bindings/thermal/rockchip-thermal.yaml
++++ b/Documentation/devicetree/bindings/thermal/rockchip-thermal.yaml
+@@ -20,6 +20,7 @@
+       - rockchip,rk3328-tsadc
+       - rockchip,rk3368-tsadc
+       - rockchip,rk3399-tsadc
++      - rockchip,rk3528-tsadc
+       - rockchip,rk3568-tsadc
+       - rockchip,rk3576-tsadc
+       - rockchip,rk3588-tsadc
+@@ -33,12 +34,24 @@
+ 
+   clocks:
+     minItems: 2
+-    maxItems: 2
++    maxItems: 3
+ 
+   clock-names:
+     items:
+       - const: tsadc
+       - const: apb_pclk
++      - const: tsen
++
++  assigned-clocks:
++    minItems: 2
++    maxItems: 2
++
++  assigned-clock-rates:
++    minItems: 2
++    maxItems: 2
++
++  power-domains:
++    $ref: /schemas/types.yaml#/definitions/phandle-array
+ 
+   nvmem-cells:
+     items:
+@@ -127,6 +140,7 @@
+               - rockchip,px30-tsadc
+               - rockchip,rk3366-tsadc
+               - rockchip,rk3399-tsadc
++              - rockchip,rk3528-tsadc
+               - rockchip,rk3568-tsadc
+     then:
+       required:
+@@ -139,7 +153,9 @@
+         properties:
+           compatible:
+             contains:
+-              const: rockchip,rk3568-tsadc
++              enum:
++                - rockchip,rk3528-tsadc
++                - rockchip,rk3568-tsadc
+     then:
+       properties:
+         nvmem-cells: false
+@@ -150,6 +166,7 @@
+           compatible:
+             contains:
+               enum:
++                - rockchip,rk3528-tsadc
+                 - rockchip,rk3568-tsadc
+                 - rockchip,rk3576-tsadc
+     then:

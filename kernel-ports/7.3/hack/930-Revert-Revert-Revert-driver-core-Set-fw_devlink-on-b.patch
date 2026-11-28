@@ -1,0 +1,15 @@
+Subject: [PATCH] Linux 7.3: 930-Revert-Revert-Revert-driver-core-Set-fw_devlink-on-b.patch
+
+Context rebased against vanilla 7.3.6; preserve upstream code.
+
+--- a/drivers/base/core.c
++++ b/drivers/base/core.c
+@@ -1724,7 +1724,7 @@
+ #define FW_DEVLINK_FLAGS_RPM		(FW_DEVLINK_FLAGS_ON | \
+ 					 DL_FLAG_PM_RUNTIME)
+ 
+-static u32 fw_devlink_flags = FW_DEVLINK_FLAGS_RPM;
++static u32 fw_devlink_flags = FW_DEVLINK_FLAGS_PERMISSIVE;
+ static int __init fw_devlink_setup(char *arg)
+ {
+ 	if (!arg)

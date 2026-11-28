@@ -1,0 +1,49 @@
+Subject: [PATCH] dt-bindings: gpio: add gpio-export binding
+
+--- a/Documentation/devicetree/bindings/gpio/gpio-export.yaml
++++ b/Documentation/devicetree/bindings/gpio/gpio-export.yaml
+@@ -0,0 +1,44 @@
++# SPDX-License-Identifier: GPL-2.0-only OR BSD-2-Clause
++%YAML 1.2
++---
++$id: http://devicetree.org/schemas/gpio/gpio-export.yaml#
++$schema: http://devicetree.org/meta-schemas/core.yaml#
++
++title: OpenWrt gpio-export
++
++maintainers:
++  - hexos
++
++description: |
++  Export GPIOs with a stable sysfs name. Each child node describes one
++  exported GPIO.
++
++properties:
++  compatible:
++    const: gpio-export
++
++patternProperties:
++  '^[a-zA-Z0-9]+-[a-zA-Z0-9-]*$':
++    type: object
++    properties:
++      gpio-export,name:
++        $ref: /schemas/types.yaml#/definitions/string
++        description: Name used for the exported sysfs entry.
++      gpio-export,output:
++        $ref: /schemas/types.yaml#/definitions/uint32
++        description: |
++          When present, the GPIO is configured as output with the given raw
++          value. When absent, the GPIO is configured as input.
++      gpio-export,direction_may_change:
++        type: boolean
++        description: The exported GPIO direction may change after export.
++      gpios:
++        description: GPIO to export.
++    required:
++      - gpios
++    additionalProperties: true
++
++required:
++  - compatible
++
++additionalProperties: true

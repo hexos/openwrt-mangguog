@@ -1,0 +1,50 @@
+From: OpenWrt kernel port maintainers
+Subject: [PATCH] M28C Linux 7.3 port: 671-net-provide-defines-for-_POLICY_FAILED-until-all-cod.patch
+
+Origin: OpenWrt generic/pending-6.18/671-net-provide-defines-for-_POLICY_FAILED-until-all-cod.patch
+Method: full-context-exact-match. Regenerated against ordered Linux 7.3.6 candidate tree.
+Compilation and hardware behavior require separate validation.
+
+--- a/include/uapi/linux/fib_rules.h
++++ b/include/uapi/linux/fib_rules.h
+@@ -93,8 +93,10 @@
+ 	FR_ACT_RES11,
+ 	FR_ACT_POLICY_FAILED,	/* Drop with EACCES */
+ 	__FR_ACT_MAX,
+ };
+ 
++#define FR_ACT_FAILED_POLICY FR_ACT_POLICY_FAILED
++
+ #define FR_ACT_MAX (__FR_ACT_MAX - 1)
+ 
+ #endif
+--- a/include/uapi/linux/icmpv6.h
++++ b/include/uapi/linux/icmpv6.h
+@@ -125,10 +125,12 @@
+ #define ICMPV6_ADDR_UNREACH		3
+ #define ICMPV6_PORT_UNREACH		4
+ #define ICMPV6_POLICY_FAIL		5
+ #define ICMPV6_REJECT_ROUTE		6
+ 
++#define ICMPV6_FAILED_POLICY		ICMPV6_POLICY_FAIL
++
+ /*
+  *	Codes for Time Exceeded
+  */
+ #define ICMPV6_EXC_HOPLIMIT		0
+ #define ICMPV6_EXC_FRAGTIME		1
+--- a/include/uapi/linux/rtnetlink.h
++++ b/include/uapi/linux/rtnetlink.h
+@@ -274,10 +274,12 @@
+ 	RTN_NAT,		/* Translate this address	*/
+ 	RTN_XRESOLVE,		/* Use external resolver	*/
+ 	RTN_POLICY_FAILED,	/* Failed ingress/egress policy */
+ 	__RTN_MAX
+ };
++
++#define RTN_FAILED_POLICY RTN_POLICY_FAILED
+ 
+ #define RTN_MAX (__RTN_MAX - 1)
+ 
+ 
+ /* rtm_protocol */

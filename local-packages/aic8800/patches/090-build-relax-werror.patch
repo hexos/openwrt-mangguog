@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+Subject: [PATCH] aic8800: relax warnings-as-errors for upstream kernel/toolchain
+
+上游 openwrt main 用 GCC 15 + 开启 -Werror 编译内核，这份厂商驱动的
+missing-prototypes / expansion-to-defined / incompatible-pointer-types 等
+会直接变成错误。ccflags-y 与 subdir-ccflags-y 位于 KBUILD_CFLAGS 之后，
+可以可靠地把这些告警降级或关闭；真正的编译错误仍然会让构建失败。
+---
+--- a/src/SDIO/driver_fw/driver/aic8800/Makefile
++++ b/src/SDIO/driver_fw/driver/aic8800/Makefile
+@@ -1,4 +1,6 @@
+ CONFIG_AIC8800_BTLPM_SUPPORT := m
++ccflags-y += -Wno-error -Wno-error=missing-prototypes -Wno-missing-prototypes -Wno-error=expansion-to-defined -Wno-expansion-to-defined -Wno-incompatible-pointer-types -Wno-int-conversion -Wno-implicit-function-declaration -Wno-discarded-qualifiers
++subdir-ccflags-y += -Wno-error -Wno-error=missing-prototypes -Wno-missing-prototypes -Wno-error=expansion-to-defined -Wno-expansion-to-defined -Wno-incompatible-pointer-types -Wno-int-conversion -Wno-implicit-function-declaration -Wno-discarded-qualifiers
+ CONFIG_AIC8800_WLAN_SUPPORT := m
+ CONFIG_AIC_WLAN_SUPPORT := m
+ 
+--- a/src/SDIO/driver_fw/driver/aic8800/aic8800_bsp/Makefile
++++ b/src/SDIO/driver_fw/driver/aic8800/aic8800_bsp/Makefile
+@@ -1,4 +1,6 @@
+ CONFIG_SDIO_SUPPORT := y
++ccflags-y += -Wno-error -Wno-error=missing-prototypes -Wno-missing-prototypes -Wno-error=expansion-to-defined -Wno-expansion-to-defined -Wno-incompatible-pointer-types -Wno-int-conversion -Wno-implicit-function-declaration -Wno-discarded-qualifiers
++subdir-ccflags-y += -Wno-error -Wno-error=missing-prototypes -Wno-missing-prototypes -Wno-error=expansion-to-defined -Wno-expansion-to-defined -Wno-incompatible-pointer-types -Wno-int-conversion -Wno-implicit-function-declaration -Wno-discarded-qualifiers
+ CONFIG_SDIO_PWRCTRL := n
+ CONFIG_AIC_FW_PATH = "/vendor/etc/firmware"
+ #CONFIG_AIC_FW_PATH = "/lib/firmware/aic8800D80"
+--- a/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/Makefile
++++ b/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/Makefile
+@@ -1,4 +1,6 @@
+ EXTRA_CFLAGS += $(USER_EXTRA_CFLAGS)
++ccflags-y += -Wno-error -Wno-error=missing-prototypes -Wno-missing-prototypes -Wno-error=expansion-to-defined -Wno-expansion-to-defined -Wno-incompatible-pointer-types -Wno-int-conversion -Wno-implicit-function-declaration -Wno-discarded-qualifiers
++subdir-ccflags-y += -Wno-error -Wno-error=missing-prototypes -Wno-missing-prototypes -Wno-error=expansion-to-defined -Wno-expansion-to-defined -Wno-incompatible-pointer-types -Wno-int-conversion -Wno-implicit-function-declaration -Wno-discarded-qualifiers
+ EXTRA_CFLAGS += -Wno-implicit-fallthrough
+ #EXTRA_CFLAGS += -Wno-unused-function
+ #EXTRA_CFLAGS += -Wno-maybe-uninitialized

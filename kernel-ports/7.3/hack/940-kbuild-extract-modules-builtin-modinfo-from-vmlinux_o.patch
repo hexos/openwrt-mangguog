@@ -1,0 +1,15 @@
+Subject: [PATCH] Linux 7.3: 940-kbuild-extract-modules-builtin-modinfo-from-vmlinux_o.patch
+
+Context rebased against vanilla 7.3.6; preserve upstream code.
+
+--- a/scripts/Makefile.vmlinux
++++ b/scripts/Makefile.vmlinux
+@@ -103,7 +103,7 @@
+       cmd_modules_builtin_modinfo = $(OBJCOPY) -O binary -j .modinfo --dump-section .modinfo=$@ $< /dev/null
+ 
+ targets += modules.builtin.modinfo
+-modules.builtin.modinfo: vmlinux.unstripped FORCE
++modules.builtin.modinfo: vmlinux.o FORCE
+ 	$(call if_changed,modules_builtin_modinfo)
+ 
+ # modules.builtin

@@ -1,0 +1,136 @@
+name: 验证 Linux 7.4-rc4 M28C 内核移植
+
+# 这是 kernel-ports/7.4/port.json 从“机械复制、未验证”变成可构建的唯一合法途径：
+# 本工作流只编译工具链和内核（不发布固件），跑通后再把 port.json 的
+# unresolved 清空、validated.kernel_compile / dtbs_check 置 true。
+#
+# mainline 是 -rc 版本：kernel.org 的 tarball 走 https://git.kernel.org/torvalds/t，
+# OpenWrt 上游 include/kernel.mk 原生支持（LINUX_VERSION 含 -rc 时自动换 URL 和后缀），
+# 校验值来自 kernel-mainline.json。
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  OPENWRT_DIR: ${{ github.workspace }}/workdir/openwrt
+  PROJECT_DIR: ${{ github.workspace }}
+  OPENWRT_REF: ce51f2ff0f34914f9c8d0fee7ef3bf6d2d292d20
+  TZ: Asia/Shanghai
+
+jobs:
+  kernel:
+    name: 7.4-rc4 kernel-only compile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc bison build-essential cpio device-tree-compiler flex gawk \
+            gcc-aarch64-linux-gnu gettext git libelf-dev libncurses-dev \
+            libssl-dev python3 python3-dev python3-pyelftools python3-setuptools \
+            rsync swig unzip wget \
+            xz-utils zstd
+
+      - name: Checkout audited OpenWrt baseline
+        run: |
+          set -eu
+          mkdir -p "$(dirname "$OPENWRT_DIR")"
+          git init "$OPENWRT_DIR"
+          git -C "$OPENWRT_DIR" remote add origin https://github.com/openwrt/openwrt.git
+          git -C "$OPENWRT_DIR" fetch --depth=1 origin "$OPENWRT_REF"
+          git -C "$OPENWRT_DIR" checkout --detach FETCH_HEAD
+          test "$(git -C "$OPENWRT_DIR" rev-parse HEAD)" = "$OPENWRT_REF"
+
+      - name: Install the 7.4 candidate port into the experiment tree
+        run: |
+          set -eu
+          cd "$OPENWRT_DIR"
+          sed -i 's/^KERNEL_PATCHVER:=6\.18$/KERNEL_PATCHVER:=7.4/' target/linux/rockchip/Makefile
+          cp "$PROJECT_DIR/kernel-ports/7.4/generic/config-7.4" target/linux/generic/config-7.4
+          cp "$PROJECT_DIR/kernel-ports/7.4/generic/kernel-7.4" target/linux/generic/kernel-7.4
+          mkdir -p target/linux/rockchip/armv8
+          cp "$PROJECT_DIR/kernel-ports/7.4/rockchip/armv8/config-7.4" target/linux/rockchip/armv8/config-7.4
+          mkdir -p target/linux/generic/pending-7.4 target/linux/generic/hack-7.4 target/linux/rockchip/patches-7.4
+          cp "$PROJECT_DIR/kernel-ports/7.4/pending/"*.patch target/linux/generic/pending-7.4/
+          cp "$PROJECT_DIR/kernel-ports/7.4/hack/"*.patch target/linux/generic/hack-7.4/
+          cp "$PROJECT_DIR/kernel-ports/7.4/rockchip/"*.patch target/linux/rockchip/patches-7.4/
+          sed -i '/CONFIG_KALLSYMS_UNCOMPRESSED=y/d' include/kernel-defaults.mk
+          cd "$PROJECT_DIR"
+          chmod +x scripts/*.sh
+          scripts/apply-board-support.sh "$OPENWRT_DIR"
+
+      - name: Generate minimal M28C kernel config
+        run: |
+          set -eu
+          cp profiles/m28c/target.config "$OPENWRT_DIR/.config"
+          cd "$OPENWRT_DIR"
+          make defconfig
+          grep -qx 'CONFIG_TARGET_rockchip_armv8_DEVICE_widora_mangopi-m28c=y' .config
+          grep -qx 'CONFIG_TARGET_PROFILE="DEVICE_widora_mangopi-m28c"' .config
+
+      - name: Use system Python with installed host modules
+        run: |
+          set -eu
+          mkdir -p "$OPENWRT_DIR/staging_dir/host/bin"
+          ln -sf /usr/bin/python3 "$OPENWRT_DIR/staging_dir/host/bin/python3"
+          "$OPENWRT_DIR/staging_dir/host/bin/python3" -c 'import elftools, setuptools'
+
+      - name: Build OpenWrt host tools
+        timeout-minutes: 45
+        run: |
+          set -euxo pipefail
+          cd "$OPENWRT_DIR"
+          mkdir -p "$OPENWRT_DIR/logs"
+          time make tools/install -j"$(nproc)" 2>&1 | tee "$OPENWRT_DIR/logs/host-tools-parallel.log" || \
+            time make tools/install -j1 V=s 2>&1 | tee "$OPENWRT_DIR/logs/host-tools-serial.log"
+
+      - name: Build OpenWrt target toolchain
+        timeout-minutes: 90
+        run: |
+          set -euxo pipefail
+          cd "$OPENWRT_DIR"
+          mkdir -p "$OPENWRT_DIR/logs"
+          time make toolchain/install -j"$(nproc)" 2>&1 | tee "$OPENWRT_DIR/logs/toolchain-parallel.log" || \
+            time make toolchain/install -j1 V=s 2>&1 | tee "$OPENWRT_DIR/logs/toolchain-serial.log"
+
+      - name: Compile Linux 7.4-rc4 and M28C DTS
+        timeout-minutes: 180
+        run: |
+          set -euxo pipefail
+          cd "$OPENWRT_DIR"
+          mkdir -p "$OPENWRT_DIR/logs"
+          time make target/linux/compile -j"$(nproc)" 2>&1 | tee "$OPENWRT_DIR/logs/kernel-parallel.log" || \
+            time make target/linux/compile -j1 V=s 2>&1 | tee "$OPENWRT_DIR/logs/kernel-serial.log"
+
+      - name: Validate M28C DTS against dt-bindings (dtbs_check)
+        timeout-minutes: 45
+        run: |
+          set -euxo pipefail
+          python3 -m pip install --user dtschema yamllint
+          export PATH="$HOME/.local/bin:$PATH"
+          KERNEL_DIR="$(echo "$OPENWRT_DIR"/build_dir/target-aarch64_generic_musl/linux-rockchip_armv8/linux-7.4-rc4)"
+          test -d "$KERNEL_DIR"
+          cd "$KERNEL_DIR"
+          export ARCH=arm64
+          make olddefconfig
+          make dtbs_check CHECK_DTBS=y
+
+      - name: Upload kernel diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-7.4-rc4-port-diagnostics
+          path: |
+            ${{ env.OPENWRT_DIR }}/.config
+            ${{ env.OPENWRT_DIR }}/build_dir/target-*/linux-*/.config
+            ${{ env.OPENWRT_DIR }}/logs/
+          if-no-files-found: ignore
+          retention-days: 7

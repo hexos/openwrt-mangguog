@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "series": "7.4",
+  "version": "7.4-rc4",
+  "source_openwrt_commit": "ce51f2ff0f34914f9c8d0fee7ef3bf6d2d292d20",
+  "source_kernel_series": "6.18",
+  "source_kernel_version": "6.18.64",
+  "unresolved": [
+    {
+      "patch": "*",
+      "reason": "kernel-ports/7.4/ is a mechanical copy of the reviewed kernel-ports/7.3 set; no 7.4-rc4 rebase, ordered-apply, compile or dtbs_check run exists yet"
+    }
+  ],
+  "validated": {
+    "ordered_patch_apply": false,
+    "ordered_patch_count": 0,
+    "kernel_compile": false,
+    "dtbs_check": false,
+    "hardware_boot": false
+  },
+  "manifests": [
+    "pending/manifest.json",
+    "hack-manifest.json",
+    "rockchip-manifest.json"
+  ],
+  "notes": [
+    "Patch set, configs and manifests are copied verbatim from kernel-ports/7.3, which was validated against Linux 7.3.6 only.",
+    "Mainline moves fast: expect rejects in hack/pending and a thermal-binding mismatch on every -rc until the port is rebased.",
+    "scripts/prepare-kernel-port.py fails closed while unresolved is non-empty, so the build gate stays shut on purpose."
+  ],
+  "status": "mechanical-copy-of-7.3; rebase+compile+dtbs_check required before use"
+}

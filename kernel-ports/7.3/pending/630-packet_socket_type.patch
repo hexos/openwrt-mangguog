@@ -1,0 +1,172 @@
+From: OpenWrt kernel port maintainers
+Subject: [PATCH] M28C Linux 7.3 port: 630-packet_socket_type.patch
+
+Origin: OpenWrt generic/pending-6.18/630-packet_socket_type.patch
+Method: full-context-exact-match. Regenerated against ordered Linux 7.3.6 candidate tree.
+Compilation and hardware behavior require separate validation.
+
+--- a/include/uapi/linux/if_packet.h
++++ b/include/uapi/linux/if_packet.h
+@@ -31,10 +31,12 @@
+ #define PACKET_LOOPBACK		5		/* MC/BRD frame looped back */
+ #define PACKET_USER		6		/* To user space	*/
+ #define PACKET_KERNEL		7		/* To kernel space	*/
+ /* Unused, PACKET_FASTROUTE and PACKET_LOOPBACK are invisible to user space */
+ #define PACKET_FASTROUTE	6		/* Fastrouted frame	*/
++#define PACKET_MASK_ANY		0xffffffff	/* mask for packet type bits */
++
+ 
+ /* Packet socket options */
+ 
+ #define PACKET_ADD_MEMBERSHIP		1
+ #define PACKET_DROP_MEMBERSHIP		2
+@@ -58,10 +60,11 @@
+ #define PACKET_QDISC_BYPASS		20
+ #define PACKET_ROLLOVER_STATS		21
+ #define PACKET_FANOUT_DATA		22
+ #define PACKET_IGNORE_OUTGOING		23
+ #define PACKET_VNET_HDR_SZ		24
++#define PACKET_RECV_TYPE		25
+ 
+ #define PACKET_FANOUT_HASH		0
+ #define PACKET_FANOUT_LB		1
+ #define PACKET_FANOUT_CPU		2
+ #define PACKET_FANOUT_ROLLOVER		3
+--- a/net/packet/af_packet.c
++++ b/net/packet/af_packet.c
+@@ -1872,17 +1872,19 @@
+ static int packet_rcv_spkt(struct sk_buff *skb, struct net_device *dev,
+ 			   struct packet_type *pt, struct net_device *orig_dev)
+ {
+ 	struct sock *sk;
+ 	struct sockaddr_pkt *spkt;
++	struct packet_sock *po;
+ 
+ 	/*
+ 	 *	When we registered the protocol we saved the socket in the data
+ 	 *	field for just this event.
+ 	 */
+ 
+ 	sk = pt->af_packet_priv;
++	po = pkt_sk(sk);
+ 
+ 	/*
+ 	 *	Yank back the headers [hope the device set this
+ 	 *	right or kerboom...]
+ 	 *
+@@ -1891,11 +1893,11 @@
+ 	 *
+ 	 *	For outgoing ones skb->data == skb_mac_header(skb)
+ 	 *	so that this procedure is noop.
+ 	 */
+ 
+-	if (skb->pkt_type == PACKET_LOOPBACK)
++	if (!(po->pkt_type & (1 << skb->pkt_type)))
+ 		goto out;
+ 
+ 	if (!net_eq(dev_net(dev), sock_net(sk)))
+ 		goto out;
+ 
+@@ -2142,15 +2144,15 @@
+ 	struct packet_sock *po;
+ 	u8 *skb_head = skb->data;
+ 	int skb_len = skb->len;
+ 	unsigned int snaplen, res;
+ 
+-	if (skb->pkt_type == PACKET_LOOPBACK)
+-		goto drop;
+-
+ 	sk = pt->af_packet_priv;
+ 	po = pkt_sk(sk);
++
++	if (!(po->pkt_type & (1 << skb->pkt_type)))
++		goto drop;
+ 
+ 	if (!net_eq(dev_net(dev), sock_net(sk)))
+ 		goto drop;
+ 
+ 	skb->dev = dev;
+@@ -2271,15 +2273,15 @@
+ 	 * userspace to call getsockopt(..., PACKET_HDRLEN, ...).
+ 	 */
+ 	BUILD_BUG_ON(TPACKET_ALIGN(sizeof(*h.h2)) != 32);
+ 	BUILD_BUG_ON(TPACKET_ALIGN(sizeof(*h.h3)) != 48);
+ 
+-	if (skb->pkt_type == PACKET_LOOPBACK)
+-		goto drop;
+-
+ 	sk = pt->af_packet_priv;
+ 	po = pkt_sk(sk);
++
++	if (!(po->pkt_type & (1 << skb->pkt_type)))
++		goto drop;
+ 
+ 	if (!net_eq(dev_net(dev), sock_net(sk)))
+ 		goto drop;
+ 
+ 	if (dev_has_header(dev)) {
+@@ -3447,10 +3449,11 @@
+ 
+ 	spin_lock_init(&po->bind_lock);
+ 	mutex_init(&po->pg_vec_lock);
+ 	po->rollover = NULL;
+ 	po->prot_hook.func = packet_rcv;
++	po->pkt_type = PACKET_MASK_ANY & ~(1 << PACKET_LOOPBACK);
+ 
+ 	if (sock->type == SOCK_PACKET)
+ 		po->prot_hook.func = packet_rcv_spkt;
+ 
+ 	po->prot_hook.af_packet_priv = sk;
+@@ -4115,10 +4118,20 @@
+ 			return -EFAULT;
+ 
+ 		packet_sock_flag_set(po, PACKET_SOCK_QDISC_BYPASS, val);
+ 		return 0;
+ 	}
++	case PACKET_RECV_TYPE:
++	{
++		unsigned int val;
++		if (optlen != sizeof(val))
++			return -EINVAL;
++		if (copy_from_sockptr(&val, optval, sizeof(val)))
++			return -EFAULT;
++		po->pkt_type = val & ~BIT(PACKET_LOOPBACK);
++		return 0;
++	}
+ 	default:
+ 		return -ENOPROTOOPT;
+ 	}
+ }
+ 
+@@ -4175,10 +4188,17 @@
+ 	case PACKET_VNET_HDR_SZ:
+ 		val = READ_ONCE(po->vnet_hdr_sz);
+ 		break;
+ 	case PACKET_COPY_THRESH:
+ 		val = READ_ONCE(pkt_sk(sk)->copy_thresh);
++		break;
++	case PACKET_RECV_TYPE:
++		if (len > sizeof(unsigned int))
++			len = sizeof(unsigned int);
++		val = po->pkt_type;
++
++		data = &val;
+ 		break;
+ 	case PACKET_VERSION:
+ 		val = po->tp_version;
+ 		break;
+ 	case PACKET_HDRLEN:
+--- a/net/packet/internal.h
++++ b/net/packet/internal.h
+@@ -124,10 +124,11 @@
+ 	unsigned int		tp_tstamp;
+ 	struct completion	skb_completion;
+ 	struct net_device __rcu	*cached_dev;
+ 	struct packet_type	prot_hook ____cacheline_aligned_in_smp;
+ 	atomic_t		tp_drops ____cacheline_aligned_in_smp;
++	unsigned int		pkt_type;
+ };
+ 
+ #define pkt_sk(ptr) container_of_const(ptr, struct packet_sock, sk)
+ 
+ enum packet_sock_flags {

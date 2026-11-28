@@ -1,0 +1,174 @@
+# ============================================================
+# MangoPi M28C / Widora M28C - 软件包配置
+# 由用户上传的 m28c.config 拆分生成，并针对 openwrt/openwrt 上游做过适配。
+# 每行一个软件包；前面加 "-" 表示强制禁用。
+#
+# 与 ImmortalWrt 版的主要差异（详见 docs/OPENWRT-PORTING.md）：
+# - LuCI 翻译：上游 luci.mk 里的 luci-i18n-* 包是 HIDDEN（无菜单项），
+#   .config 里直接写 =y 会被 make defconfig 覆盖；必须用语言总开关
+#   CONFIG_LUCI_LANG_zh_Hans=y 打开，翻译包才会按 DEFAULT 自动选中。
+# - 去掉 luci-app-cpufreq / luci-i18n-cpufreq-zh-cn：上游没有它依赖的 cpufreq
+#   用户态包，也没有对应目标支持；需要时自行加 feed。
+# - kmod-aic8800-sdio 由仓库内置的 local-packages/aic8800 提供（上游没有该驱动）。
+# - 构建后工作流会检查“必需包”是否真的被 Kconfig 选中，缺失会直接报错。
+# ============================================================
+
+# LuCI 网页管理界面
+luci
+luci-base
+luci-ssl
+luci-compat
+# 语言总开关：翻译包是 HIDDEN 的，只能靠这个符号启用（上游 luci.mk：
+# config LUCI_LANG_zh_Hans / DEFAULT:=LUCI_LANG_zh_Hans||(ALL&&m)）
+CONFIG_LUCI_LANG_zh_Hans=y
+luci-i18n-base-zh-cn
+
+# 主题（argon 来自 feeds/package-sources.conf 的 jerrykuku 源码包）
+# argon
+luci-theme-argon
+luci-app-argon-config
+luci-i18n-argon-config-zh-cn
+
+# aurora
+luci-theme-aurora
+luci-app-aurora-config
+luci-i18n-aurora-config-zh-cn
+
+# material3
+luci-theme-material3
+
+# Firewall4 / nftables 防火墙支持
+firewall4
+nftables-json
+kmod-nft-core
+kmod-nft-nat
+kmod-nft-fib
+kmod-nft-offload
+kmod-nft-socket
+kmod-nft-tproxy
+kmod-inet-diag
+
+# TCP 拥塞控制算法支持
+kmod-tcp-bbr
+kmod-sched
+
+# ttyd 网页终端
+ttyd
+luci-app-ttyd
+
+# 常用网络与系统工具
+curl
+wget-ssl
+ca-bundle
+ca-certificates
+ip-full
+tc-full
+openssh-sftp-server
+ethtool
+htop
+nano
+vim
+usbutils
+pciutils
+
+# DDNS / Cloudflare IPv6（仅 ddns-scripts，不内置 LuCI DDNS 界面）
+ddns-scripts
+ddns-scripts-cloudflare
+-luci-app-ddns
+
+# U-Boot 变体：板级支持注入后在 uboot-rockchip 里注册（见 board/m28c/uboot-rockchip-device.mk）。
+# 显式选中，避免只依赖 Kconfig DEFAULT 推导导致镜像阶段缺 u-boot-rockchip.bin。
+u-boot-mangopi-m28c-rk3528
+
+# Rockchip / MangoPi M28C 相关硬件支持
+kmod-hwmon-pwmfan
+kmod-aic8800-sdio
+wpad-openssl
+
+# USB 基础支持
+kmod-usb-core
+kmod-usb2
+kmod-usb3
+kmod-usb-storage
+block-mount
+kmod-usb-net
+
+# QModem 蜂窝模组管理与拨号（feed: FUjr/QModem）
+# qmodem 自身会拉起 ubus-at-daemon / tom_modem / sms-tool_q / modem_scan 等依赖；
+# luci-app-qmodem-next 会拉起 qmodem-smsd / sms-forwarder-next。
+qmodem
+qmodem-smsd
+luci-app-qmodem-next
+# 旧版 LuCI 界面与 luci-app-qmodem-next 互斥（Kconfig: @(PACKAGE_luci-app-qmodem-next=n)），
+# 明确禁用，避免装出两套主界面
+-luci-app-qmodem
+# 独立的监控前端默认不装，需要时去掉这一行
+-qmodem_monitor
+
+# ---- 与 QModem 生态冲突/重复的旧组件，明确禁用 ----
+# sms-forwarder 与 sms-forwarder-next 互相 PKG_CONFLICTS，且都写 /etc/init.d/sms_forwarder；
+# 保留 next（luci-app-qmodem-next 依赖它），禁用旧的
+-sms-forwarder
+# 上游 openwrt 的 sms-tool 与 QModem 的 sms-tool_q 功能重复（后者装成 /usr/bin/sms_tool_q）
+-sms-tool
+# ModemManager 与 QModem 是两套模组管理栈，同时存在会抢 AT 口/数据接口
+-modemmanager
+-luci-proto-modemmanager
+
+# USB 串口 / AT 口 / 5G 模块识别支持
+kmod-usb-serial
+kmod-usb-serial-option
+kmod-usb-serial-wwan
+kmod-usb-serial-qualcomm
+kmod-usb-acm
+kmod-usb-wdm
+
+# QMI / MBIM / NCM / RNDIS / ECM 5G 拨号模式支持
+# 注意：不要选 kmod-usb-net-qmi-wwan（通用 qmi_wwan）。
+# 通用驱动会和 QModem 的厂商驱动 kmod-qmi_wwan_q 抢同一个 USB 设备，
+# 且内置的 qmi_wwan 会先绑定，导致 quectel-CM 的 QMI 请求卡死
+# （实测 RM520N-GL 卡在 requestRegistrationState2，wwan0 拿不到 IP）。
+# QMI 驱动由 qmodem 的 vendor-qmi-wwan 选项拉起（kmod-qmi_wwan_q）。
+kmod-usb-net-cdc-mbim
+kmod-usb-net-cdc-ncm
+kmod-usb-net-huawei-cdc-ncm
+kmod-usb-net-rndis
+kmod-usb-net-cdc-ether
+uqmi
+umbim
+comgt
+comgt-ncm
+wwan
+-luci-proto-qmi
+-luci-proto-mbim
+
+# eBPF / 流控 / 透明代理辅助模块
+# 注意：上游 openwrt 的包名是 bpftool-full / bpftool-minimal，没有单独的 bpftool
+bpftool-full
+kmod-sched-core
+kmod-sched-bpf
+kmod-ifb
+kmod-tun
+
+# momo 透明代理插件
+momo
+luci-app-momo
+luci-i18n-momo-zh-cn
+
+# 禁用旧 AT WebServer / WebUI（与 QModem 无关的历史组件，避免占空间）
+-at-webserver
+-luci-app-at-webserver
+-luci-i18n-at-webserver-zh-cn
+
+# SmartDNS
+-smartdns
+-luci-app-smartdns
+
+# MosDNS
+mosdns
+luci-app-mosdns
+luci-i18n-mosdns-zh-cn
+v2ray-geoip
+v2ray-geosite
+# v2dat：sbwml/v2ray-geodata 里没有这个包（只有 geoip/geosite），上游也没有，
+# 保留会导致“可选包未选中”告警，故移除。需要时自行加 feed。

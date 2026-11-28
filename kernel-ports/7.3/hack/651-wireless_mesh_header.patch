@@ -1,0 +1,18 @@
+Subject: [PATCH] net: reserve wireless mesh link header for OpenWrt backports
+
+Linux 7.3 removed the AX25 guard; retain the 128-byte OpenWrt header contract
+when wireless drivers are built from a separate backports package.
+
+--- a/include/linux/netdevice.h
++++ b/include/linux/netdevice.h
+@@ -162,8 +162,8 @@
+ 
+ #if defined(CONFIG_HYPERV_NET)
+ # define LL_MAX_HEADER 128
+-#elif defined(CONFIG_WLAN)
+-# if defined(CONFIG_MAC80211_MESH)
++#elif defined(CONFIG_WLAN) || 1
++# if defined(CONFIG_MAC80211_MESH) || 1
+ #  define LL_MAX_HEADER 128
+ # else
+ #  define LL_MAX_HEADER 96

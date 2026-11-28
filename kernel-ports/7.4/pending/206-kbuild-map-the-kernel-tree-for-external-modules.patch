@@ -1,0 +1,24 @@
+From: OpenWrt kernel port maintainers
+Subject: [PATCH] M28C Linux 7.3 port: 206-kbuild-map-the-kernel-tree-for-external-modules.patch
+
+Origin: OpenWrt generic/pending-6.18/206-kbuild-map-the-kernel-tree-for-external-modules.patch
+Method: manual-rebase-reviewed-anchor. Regenerated against ordered Linux 7.3.6 candidate tree.
+Compilation and hardware behavior require separate validation.
+
+--- a/Makefile
++++ b/Makefile
+@@ -1197,10 +1197,14 @@
+ 	-fprofile-update=prefer-atomic)
+ endif
+ export CFLAGS_GCOV
+ 
+ # change __FILE__ to the relative path to the source directory
++ifdef KBUILD_EXTMOD
++# Map kernel headers before mapping the external module directory.
++KBUILD_CPPFLAGS += -fmacro-prefix-map=$(abs_srctree)/=
++endif
+ ifdef building_out_of_srctree
+ KBUILD_CPPFLAGS += -fmacro-prefix-map=$(srcroot)/=
+ ifeq ($(call rustc-option-yn, --remap-path-scope=macro),y)
+ KBUILD_RUSTFLAGS += --remap-path-prefix=$(srcroot)/= --remap-path-scope=macro
+ endif

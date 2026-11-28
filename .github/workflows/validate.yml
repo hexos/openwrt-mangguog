@@ -1,0 +1,76 @@
+name: 校验项目脚本
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/**"
+      - "scripts/**"
+      - "tests/**"
+      - "board/**"
+      - "feeds/**"
+      - "profiles/**"
+      - "configs/**"
+      - "local-packages/**"
+      - "kernel-ports/**"
+  pull_request:
+    paths:
+      - ".github/workflows/**"
+      - "scripts/**"
+      - "tests/**"
+      - "board/**"
+      - "feeds/**"
+      - "profiles/**"
+      - "configs/**"
+      - "local-packages/**"
+      - "kernel-ports/**"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Bash、板级支持与 overlay 校验
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: 拉取当前项目仓库
+        uses: actions/checkout@v4
+
+      - name: 安装校验依赖
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck file tar gzip git rsync
+
+      - name: Bash 语法检查
+        run: |
+          find scripts tests -type f -name '*.sh' -print0 \
+            | xargs -0 -n 1 bash -n
+
+      - name: ShellCheck
+        run: |
+          # -S warning：只让 warning/error 阻塞 CI。
+          # 脚本里大量单引号内是 DTS/Makefile 字面量（如 '$(Device/rk3528)'），
+          # 会触发 info 级 SC2016；这类是有意为之，不作为失败条件。
+          find scripts tests -type f -name '*.sh' -print0 \
+            | xargs -0 shellcheck -x -S warning
+
+      - name: kernel.org mainline 解析与防回退测试
+        run: python3 tests/test-kernel-release.py && python3 tests/test-prepare-kernel-port.py
+
+      - name: M28C 板级支持回归测试
+        run: |
+          bash tests/test-board-support.sh
+
+      - name: /usr/bin overlay 回归测试
+        run: |
+          bash tests/test-usr-bin.sh
+
+      - name: QModem 选型校验
+        run: |
+          bash tests/test-qmodem-selection.sh
+
+      - name: SmartDNS 预编译包 latest 与分页更新校验
+        run: |
+          bash tests/test-smartdns-prebuilt-update.sh

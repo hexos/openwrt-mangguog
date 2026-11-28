@@ -1,0 +1,15 @@
+Subject: [PATCH] Linux 7.3: 261-lib-arc4-unhide.patch
+
+Context rebased against vanilla 7.3.6; preserve upstream code.
+
+--- a/lib/crypto/Kconfig
++++ b/lib/crypto/Kconfig
+@@ -77,7 +77,7 @@
+ 	  The AES-XTS library functions.
+ 
+ config CRYPTO_LIB_ARC4
+-	tristate
++	tristate "ARC4 cipher library"
+ 
+ config CRYPTO_LIB_GF128MUL
+ 	tristate

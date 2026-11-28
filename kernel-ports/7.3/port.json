@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "series": "7.3",
+  "version": "7.3.6",
+  "source_openwrt_commit": "ce51f2ff0f34914f9c8d0fee7ef3bf6d2d292d20",
+  "source_kernel_series": "6.18",
+  "source_kernel_version": "6.18.64",
+  "unresolved": [],
+  "validated": {
+    "ordered_patch_apply": true,
+    "ordered_patch_count": 59,
+    "kernel_compile": true,
+    "dtbs_check": true,
+    "hardware_boot": false
+  },
+  "manifests": [
+    "pending/manifest.json",
+    "hack-manifest.json",
+    "rockchip-manifest.json"
+  ],
+  "status": "ready-for-build; hardware-boot-pending-on-real-board"
+}

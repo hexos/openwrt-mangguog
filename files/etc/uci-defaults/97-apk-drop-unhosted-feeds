@@ -1,0 +1,12 @@
+#!/bin/sh
+# 我们的 src-git feed（qmodem）只在构建期用来取源码，上游快照站没有对应的二进制仓库，
+# 但 include/feeds.mk 会给每个启用的 feed 生成一条 APK 源，导致 apk update 报
+# "unexpected end of file"。首次启动把这条源去掉；其余源（含你自建的）不动。
+F=/etc/apk/repositories.d/distfeeds.list
+[ -f "$F" ] || exit 0
+
+grep -q '/qmodem/packages.adb' "$F" || exit 0
+
+tmp="$F.new"
+awk 'index($0, "/qmodem/packages.adb") == 0' "$F" > "$tmp" && mv "$tmp" "$F"
+exit 0

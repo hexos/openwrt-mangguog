@@ -1,0 +1,157 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR MIT
+
+/dts-v1/;
+#include <dt-bindings/thermal/thermal.h>
+
+#include "rk3528-mangopi-m28.dtsi"
+
+/ {
+	model = "Widora MangoPi M28C";
+	compatible = "widora,mangopi-m28c", "rockchip,rk3528";
+
+	gpio-export {
+		compatible = "gpio-export";
+
+		modem-reset {
+			gpio-export,name = "MODEM-RST";
+			gpio-export,output = <0>;
+			gpios = <&gpio4 RK_PA3 GPIO_ACTIVE_LOW>;
+		};
+
+		modem-power {
+			gpio-export,name = "MODEM-PWR";
+			gpio-export,output = <1>;
+			gpios = <&gpio4 RK_PB1 GPIO_ACTIVE_HIGH>;
+		};
+	};
+
+	fan: pwm-fan {
+		compatible = "pwm-fan";
+		/* 40000ns=25kHz：原来的 1kHz 正好在人耳可闻频段，会嗡嗡响 */
+		cooling-levels = <0 90 120 150 180 205 230 245 255>;
+		#cooling-cells = <2>;
+		pwms = <&pwm3 0 40000 0>;
+	};
+};
+
+&gpio_leds {
+	pinctrl-names = "default";
+	pinctrl-0 = <&work_led_pin>;
+};
+
+&pwm3 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&pwm3m0_pins>;
+	status = "okay";
+};
+
+/*
+ * 项目自有风扇曲线（板级数据，不依赖任何内核补丁）：
+ * 38°C 起转、50-60°C 平滑爬升、68°C 前满载，避免 RK3528A 接近 75°C 时不稳定。
+ */
+&soc_thermal {
+	trips {
+		cpu_fan_start: trip-cpu-fan-start {
+			temperature = <38000>;
+			hysteresis = <3000>;
+			type = "active";
+		};
+
+		cpu_fan_low: trip-cpu-fan-low {
+			temperature = <45000>;
+			hysteresis = <3000>;
+			type = "active";
+		};
+
+		cpu_fan_mid_low: trip-cpu-fan-mid-low {
+			temperature = <50000>;
+			hysteresis = <3000>;
+			type = "active";
+		};
+
+		cpu_fan_mid: trip-cpu-fan-mid {
+			temperature = <55000>;
+			hysteresis = <3000>;
+			type = "active";
+		};
+
+		cpu_fan_mid_high: trip-cpu-fan-mid-high {
+			temperature = <60000>;
+			hysteresis = <3000>;
+			type = "active";
+		};
+
+		cpu_fan_high: trip-cpu-fan-high {
+			temperature = <63000>;
+			hysteresis = <3000>;
+			type = "active";
+		};
+
+		cpu_fan_boost: trip-cpu-fan-boost {
+			temperature = <66000>;
+			hysteresis = <3000>;
+			type = "active";
+		};
+
+		cpu_fan_full: trip-cpu-fan-full {
+			temperature = <68000>;
+			hysteresis = <3000>;
+			type = "active";
+		};
+	};
+
+	cooling-maps {
+		map-cpu-fan-start {
+			trip = <&cpu_fan_start>;
+			cooling-device = <&fan 1 1>;
+		};
+
+		map-cpu-fan-low {
+			trip = <&cpu_fan_low>;
+			cooling-device = <&fan 2 2>;
+		};
+
+		map-cpu-fan-mid-low {
+			trip = <&cpu_fan_mid_low>;
+			cooling-device = <&fan 3 3>;
+		};
+
+		map-cpu-fan-mid {
+			trip = <&cpu_fan_mid>;
+			cooling-device = <&fan 4 4>;
+		};
+
+		map-cpu-fan-mid-high {
+			trip = <&cpu_fan_mid_high>;
+			cooling-device = <&fan 5 5>;
+		};
+
+		map-cpu-fan-high {
+			trip = <&cpu_fan_high>;
+			cooling-device = <&fan 6 6>;
+		};
+
+		map-cpu-fan-boost {
+			trip = <&cpu_fan_boost>;
+			cooling-device = <&fan 7 7>;
+		};
+
+		map-cpu-fan-full {
+			trip = <&cpu_fan_full>;
+			cooling-device = <&fan 8 8>;
+		};
+	};
+};
+
+&rgmii_led1 {
+	color = <LED_COLOR_ID_GREEN>;
+};
+
+&rgmii_led2 {
+	color = <LED_COLOR_ID_AMBER>;
+};
+
+&usb_host0_xhci {
+	phys = <&usb2phy_otg>, <&combphy PHY_TYPE_USB3>;
+	phy-names = "usb2-phy", "usb3-phy";
+};

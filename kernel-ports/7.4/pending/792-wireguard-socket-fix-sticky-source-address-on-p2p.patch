@@ -1,0 +1,24 @@
+From: OpenWrt kernel port maintainers
+Subject: [PATCH] M28C Linux 7.3 port: 792-wireguard-socket-fix-sticky-source-address-on-p2p.patch
+
+Origin: OpenWrt generic/pending-6.18/792-wireguard-socket-fix-sticky-source-address-on-p2p.patch
+Method: full-context-exact-match. Regenerated against ordered Linux 7.3.6 candidate tree.
+Compilation and hardware behavior require separate validation.
+
+--- a/drivers/net/wireguard/socket.c
++++ b/drivers/net/wireguard/socket.c
+@@ -48,12 +48,12 @@
+ 	if (cache)
+ 		rt = dst_cache_get_ip4(cache, &fl.saddr);
+ 
+ 	if (!rt) {
+ 		security_sk_classify_flow(sock, flowi4_to_flowi_common(&fl));
+-		if (unlikely(!inet_confirm_addr(sock_net(sock), NULL, 0,
+-						fl.saddr, RT_SCOPE_HOST))) {
++		if (unlikely(fl.saddr &&
++			     !__ip_dev_find(sock_net(sock), fl.saddr, false))) {
+ 			endpoint->src4.s_addr = 0;
+ 			endpoint->src_if4 = 0;
+ 			fl.saddr = 0;
+ 			if (cache)
+ 				dst_cache_reset(cache);

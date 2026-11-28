@@ -1,0 +1,79 @@
+name: 跟踪 kernel.org 最新 mainline
+
+on:
+  schedule:
+    # 每日北京时间 10:23；GitHub 定时任务可能延迟。
+    - cron: '23 2 * * *'
+  workflow_dispatch:
+    inputs:
+      force_build:
+        description: '版本未变化时也重新构建'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+
+concurrency:
+  group: latest-mainline-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    outputs:
+      build: ${{ steps.detect.outputs.build }}
+      version: ${{ steps.detect.outputs.version }}
+      port_ready: ${{ steps.detect.outputs.port_ready }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 查询 kernel.org 最新 mainline 和 SHA256
+        # -rc 版本 kernel.org 不发布校验文件，解析器会流式校验官方 tarball；
+        # 版本没变时直接复用已有锁，不重复下载 250MB。
+        run: |
+          python3 scripts/kernel-release.py resolve \
+            --output kernel-mainline.json \
+            --reuse kernel-mainline.json
+      - name: 保存目标内核版本
+        id: detect
+        env:
+          FORCE_BUILD: ${{ inputs.force_build }}
+        run: |
+          set -eu
+          version=$(python3 -c 'import json; print(json.load(open("kernel-mainline.json"))["version"])')
+          series=$(python3 -c 'import json; print(json.load(open("kernel-mainline.json"))["series"])')
+          port_ready=false
+          port="kernel-ports/$series/port.json"
+          if [ -f "$port" ] && python3 -c 'import json, sys; p=json.load(open(sys.argv[1])); v=p.get("validated", {}); raise SystemExit(0 if p.get("unresolved") == [] and v.get("kernel_compile") is True and v.get("dtbs_check") is True else 1)' "$port"; then
+            port_ready=true
+          fi
+          echo "port_ready=$port_ready" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if ! git diff --quiet -- kernel-mainline.json; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add kernel-mainline.json
+            git commit -m "kernel: track kernel.org mainline $version"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+            echo 'build=true' >> "$GITHUB_OUTPUT"
+          elif [ "$FORCE_BUILD" = true ] || [ "$GITHUB_EVENT_NAME" = push ]; then
+            echo 'build=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'build=false' >> "$GITHUB_OUTPUT"
+          fi
+          {
+            echo "kernel.org latest mainline: **$version**"
+            echo "port ready for build: **$port_ready** (series $series)"
+            echo ''
+            echo 'mainline 包含 -rc：kernel.org 每隔约一周换一次版本，移植集每换一次都要重新 rebase 和验证。'
+            echo '没有已验证的 kernel-ports/<series>（unresolved 为空且 kernel_compile/dtbs_check 为 true）时，构建立刻失败关闭，不回退旧系列。'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    needs: check
+    if: needs.check.outputs.build == 'true' && needs.check.outputs.port_ready == 'true'
+    uses: ./.github/workflows/build-openwrt.yml
+    with:
+      openwrt_ref: ce51f2ff0f34914f9c8d0fee7ef3bf6d2d292d20
+      profile: m28c
+      enable_bbrv3: false
+    secrets: inherit
