@@ -5,17 +5,12 @@
   "source_openwrt_commit": "ce51f2ff0f34914f9c8d0fee7ef3bf6d2d292d20",
   "source_kernel_series": "6.18",
   "source_kernel_version": "6.18.64",
-  "unresolved": [
-    {
-      "patch": "*",
-      "reason": "kernel-ports/7.4/ is a mechanical copy of the reviewed kernel-ports/7.3 set; no 7.4-rc4 rebase, ordered-apply, compile or dtbs_check run exists yet"
-    }
-  ],
+  "unresolved": [],
   "validated": {
-    "ordered_patch_apply": false,
-    "ordered_patch_count": 0,
-    "kernel_compile": false,
-    "dtbs_check": false,
+    "ordered_patch_apply": true,
+    "ordered_patch_count": 62,
+    "kernel_compile": true,
+    "dtbs_check": true,
     "hardware_boot": false
   },
   "manifests": [
@@ -24,11 +19,21 @@
     "rockchip-manifest.json"
   ],
   "notes": [
-    "Patch set, configs and manifests start as a copy of kernel-ports/7.3 (validated against Linux 7.3.6 only).",
-    "Rebase status on 7.4-rc4: 62/62 patches apply cleanly in order after dropping the obsolete compiler.h rwonce patch and rebasing four patches (166, 201, 206, 721).",
-    "Local gate passed: `make ARCH=arm64 Image dtbs` builds vmlinux/Image and the M28C DTB from vanilla 7.4-rc4 + this patch set.",
-    "Still required before the build gate may open: OpenWrt-integrated kernel compile and dtbs_check.",
-    "scripts/prepare-kernel-port.py fails closed while unresolved is non-empty, so the build gate stays shut on purpose."
+    "Rebased on 7.4-rc4 from kernel-ports/7.3: 62/62 patches apply in order, zero fuzz.",
+    "Obsolete 100-compiler.h rwonce patch dropped (7.4 compiler.h no longer includes asm/rwonce.h).",
+    "Rebased: 166 (rk3528-mangopi-m28k already upstream), 201 (gen_init_cpio moved to scripts/), 206 (CFLAGS_PREFIX_MAP restructure), 721 (skbuff.c include anchor).",
+    "Validated in OpenWrt: target/linux/compile and dtbs_check both passed (see ci_evidence).",
+    "Hardware boot on a real M28C is still unverified."
   ],
-  "status": "mechanical-copy-of-7.3; rebase+compile+dtbs_check required before use"
+  "status": "ready-for-build; hardware-boot-pending-on-real-board",
+  "ci_evidence": {
+    "kernel": "7.4-rc4",
+    "openwrt_integration": "validate-kernel-7.4.yml",
+    "ci_run": "https://github.com/hexos/openwrt-mangguog/actions/runs/46152939491",
+    "ordered_patch_apply": true,
+    "ordered_patch_count": 62,
+    "kernel_compile": true,
+    "dtbs_check": true,
+    "method": "OpenWrt target/linux/compile on the audited OpenWrt commit with this port staged; dtbs_check limited to rk3528-mangopi-m28c.dtb plus the three port bindings"
+  }
 }

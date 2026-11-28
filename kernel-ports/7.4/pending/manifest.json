@@ -193,12 +193,7 @@
       "port_sha256": "9fd57f235543288c9d920cc14b387a975bcf38225cc068c054bbf30c13ca78bc"
     }
   ],
-  "unresolved": [
-    {
-      "patch": "*",
-      "reason": "kernel-ports/7.4/ is a mechanical copy of the reviewed kernel-ports/7.3 set; no 7.4-rc4 rebase, ordered-apply, compile or dtbs_check run exists yet"
-    }
-  ],
+  "unresolved": [],
   "optional_not_selected": [
     {
       "patch": "150-bridge_allow_receiption_on_disabled_port.patch",
@@ -1266,7 +1261,7 @@
   "series": "7.4",
   "kernel_version": "7.4-rc4",
   "copied_from": "kernel-ports/7.3",
-  "status": "mechanical-copy-of-7.3; NOT validated for 7.4-rc4",
+  "status": "validated-for-7.4-rc4-in-openwrt",
   "apply_check": {
     "kernel": "7.4-rc4",
     "ordered_apply": "62/62 patches applied with zero fuzz on vanilla 7.4-rc4",
@@ -1280,5 +1275,15 @@
       "721-net-add-packet-mangeling.patch"
     ],
     "method": "patch -p1 -f -N in a clean tree, pending -> hack -> rockchip"
+  },
+  "ci_evidence": {
+    "kernel": "7.4-rc4",
+    "openwrt_integration": "validate-kernel-7.4.yml",
+    "ci_run": "https://github.com/hexos/openwrt-mangguog/actions/runs/46152939491",
+    "ordered_patch_apply": true,
+    "ordered_patch_count": 62,
+    "kernel_compile": true,
+    "dtbs_check": true,
+    "method": "OpenWrt target/linux/compile on the audited OpenWrt commit with this port staged; dtbs_check limited to rk3528-mangopi-m28c.dtb plus the three port bindings"
   }
 }

@@ -116,12 +116,7 @@
       "reason": "outside minimal M28C scope"
     }
   ],
-  "unresolved": [
-    {
-      "patch": "*",
-      "reason": "kernel-ports/7.4/ is a mechanical copy of the reviewed kernel-ports/7.3 set; no 7.4-rc4 rebase, ordered-apply, compile or dtbs_check run exists yet"
-    }
-  ],
+  "unresolved": [],
   "limitations": [
     "6 judgements are inherited from kernel-ports/7.3 (Linux 7.3.6): kernel compile and dtbs_check passed there, and M28C rk3528-mangopi-m28c.dtb was validated for that tree only.",
     "Nothing in this directory has been re-validated against 7.4-rc4; hardware boot was never verified on real hardware for either series."
@@ -159,7 +154,7 @@
       ]
     }
   ],
-  "status": "mechanical-copy-of-7.3; NOT validated for 7.4-rc4",
+  "status": "validated-for-7.4-rc4-in-openwrt",
   "resulting_source_sha256": {
     "drivers/thermal/rockchip_thermal.c": "66bf8fbcf92c52a8af6ad0d56f0711eb43553f520b45589b79e4d7e4754a68bc",
     "arch/arm64/boot/dts/rockchip/rk3528.dtsi": "c4fc806026312a7767983da533022d48af7d02365f59d4b00e1f48f816bc4ece"
@@ -179,5 +174,15 @@
       "721-net-add-packet-mangeling.patch"
     ],
     "method": "patch -p1 -f -N in a clean tree, pending -> hack -> rockchip"
+  },
+  "ci_evidence": {
+    "kernel": "7.4-rc4",
+    "openwrt_integration": "validate-kernel-7.4.yml",
+    "ci_run": "https://github.com/hexos/openwrt-mangguog/actions/runs/46152939491",
+    "ordered_patch_apply": true,
+    "ordered_patch_count": 62,
+    "kernel_compile": true,
+    "dtbs_check": true,
+    "method": "OpenWrt target/linux/compile on the audited OpenWrt commit with this port staged; dtbs_check limited to rk3528-mangopi-m28c.dtb plus the three port bindings"
   }
 }

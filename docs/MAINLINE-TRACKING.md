@@ -87,7 +87,7 @@ mainline 大致每周换一次 `-rcN`：
 | 移植脚本 | `scripts/prepare-stable-kernel.py` | `scripts/prepare-kernel-port.py` |
 | 同步脚本 | `scripts/sync-kernel-stable.sh` | `scripts/sync-kernel-lock.sh` |
 | 定时工作流 | `update-kernel-stable.yml` | `update-kernel-mainline.yml` |
-| 移植集 | `kernel-ports/7.3`（已验证 7.3.6） | `kernel-ports/7.4`（已按 7.4-rc4 重做，等待 OpenWrt 集成验证） |
+| 移植集 | `kernel-ports/7.3`（已验证 7.3.6） | `kernel-ports/7.4`（已在 OpenWrt 集成环境验证 7.4-rc4） |
 
 ## 8. `-rc` tarball 的下载问题与解法
 
@@ -116,6 +116,8 @@ kernel.org 只给正式版发布 `sha256sums.asc`，`-rc` 的压缩包是 cgit *
 | 编译 | `make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- Image dtbs` 与 `modules` 均 rc=0（x86 主机 + GCC 13.3，约 3 分钟） |
 | DTS | `rk3528-mangopi-m28c.dtb` 编译通过；`dtbs_check`（`make -C arch/arm64/boot/dts CHECK_DTBS=y W=1 rockchip/rk3528-mangopi-m28c.dtb`）rc=0，仅剩 `rk3528.dtsi` 的 `/soc` unit-name 上游 W=1 告警 |
 | binding | `dt_binding_check` 对 `rockchip-thermal.yaml`、`arm/rockchip.yaml`、`gpio-export.yaml` 全部 rc=0（dtschema 2026.9） |
+| OpenWrt 集成 | `validate-kernel-7.4.yml` 通过：`make target/linux/compile` + M28C `dtbs_check` + 三个 binding 的 `dt_binding_check`（[run 46152939491](https://github.com/hexos/openwrt-mangguog/actions/runs/46152939491)） |
+| 闸门 | `port.json` 的 `validated` 已置真、`unresolved` 为空 → 固件构建放行（`hardware_boot` 仍为 false） |
 
 本地复现这套门禁需要：`gcc-aarch64-linux-gnu`、`dwarves`、`device-tree-compiler`、`bc`、`libelf-dev`，
 以及装在虚拟环境里的 `dtschema`（Ubuntu 24.04 的系统 `jsonschema` 是 Debian 包的，pip 直接装会冲突）。

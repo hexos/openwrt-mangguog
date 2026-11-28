@@ -68,22 +68,21 @@
 OpenWrt 上游 `include/kernel.mk` 原生支持 `-rc`：`LINUX_VERSION` 含 `-rc` 时自动改用
 `git.kernel.org/torvalds/t` 和 `.tar.gz`，所以移植集里写 `LINUX_VERSION-7.4 = -rc4` 就够了。
 
-**7.4-rc4 移植进度：补丁已重做，门禁仍未打开。** `kernel-ports/7.4/` 起点是
-`kernel-ports/7.3/`（唯一完整验证过的移植集，针对 7.3.6）的机械复制，现已按 7.4-rc4 重做：
+**7.4-rc4 已在 OpenWrt 集成环境验证通过。** `kernel-ports/7.4/` 起点是
+`kernel-ports/7.3/`（针对 7.3.6 的完整移植集）的机械复制，现已按 7.4-rc4 重做并验证：
 
 - 62/62 个 pending/hack/rockchip 补丁在 vanilla 7.4-rc4 上按序、零 fuzz 应用；
-  其中 `100-compiler.h-only-include-asm-rwonce.h` 在 7.4 已失效被移除（`compiler.h` 不再包含
-  `asm/rwonce.h`），166/201/206/721 四个补丁按上游改动重做。
-- 本地门禁（x86 主机 + `aarch64-linux-gnu-gcc` 13.3）：`make Image dtbs` 与 `make modules` 均通过，
-  M28C 的 `rk3528-mangopi-m28c.dtb` 编译成功。
-- `dtbs_check` 针对 M28C dtb 通过（只剩 `rk3528.dtsi` 里 `/soc` 缺 unit name 这条上游 W=1 告警），
-  移植集新增/改动的三个 binding（`rockchip-thermal.yaml`、`arm/rockchip.yaml`、`gpio-export.yaml`）
-  在 dtschema 2026.9 下 `dt_binding_check` 全部通过。
+  `100-compiler.h-only-include-asm-rwonce.h` 在 7.4 已失效被移除（`compiler.h` 不再包含 `asm/rwonce.h`），
+  166/201/206/721 四个补丁按上游改动重做。
+- config 按 7.4-rc4 的 Kconfig 重算（`generic/config-7.4` 9863 行、`armv8/config-7.4` 782 行），
+  消除了 `syncconfig` 的 `(NEW)` 符号——第一次 CI 正是死在 `ARCH_GOOGLE (NEW)` 上。
+- OpenWrt 集成验证（[run 46152939491](https://github.com/hexos/openwrt-mangguog/actions/runs/46152939491)）：
+  `make target/linux/compile` 通过，M28C 的 `dtbs_check` 与移植集三个 binding 的 `dt_binding_check` 通过。
+- 本地另有交叉编译复验（x86 主机 + `aarch64-linux-gnu-gcc` 13.3）：`Image`、`modules`、M28C dtb 全部编译通过。
 
-`port.json` 的 `validated` 仍为 `false`、`unresolved` 仍写明原因，所以完整固件构建**依旧失败关闭**：
-本地编译不等于 OpenWrt 集成通过。放行路径是跑 `.github/workflows/validate-kernel-7.4.yml`（只编工具链和内核，
-不发布固件）；它的内核编译与 `dtbs_check` 都通过后，再清空 `unresolved`、把 `validated` 置真。
-mainline 大约每周换一次版本，换系列（7.4 → 7.5）时没有 `kernel-ports/<series>` 目录，
+`port.json` 的 `validated` 已置真（`ordered_patch_apply` / `kernel_compile` / `dtbs_check` 全 true，
+`ordered_patch_count` 62），`unresolved` 为空，**固件构建闸门已放行**。硬件启动仍未在真机验证
+（`hardware_boot: false`）。mainline 大约每周换一次版本，换系列（7.4 → 7.5）时没有 `kernel-ports/<series>` 目录，
 解析器直接拒绝，构建立刻失败关闭，不会回退旧系列。
 
 M28C 板级 DTS 仍按以下顺序选取：
@@ -198,9 +197,8 @@ scripts/check-dts-labels.sh "$OPENWRT_DIR"   # 需先 make target/linux/prepare
 
 以下项目在上游 OpenWrt 里没有对应包，本仓库的处理方式是"去掉或替换"，不会静默变成半残固件：
 
-- **kernel-ports/7.4 未验证**：它是 7.3 移植集的机械复制，`port.json` 明确记录 `unresolved` 与 `validated=false`，
-  所以 `编译 OpenWrt M28C 固件` 现在一定在“准备移植集”这一步失败关闭。先跑 `验证 Linux 7.4-rc4 M28C 内核移植`，
-  通过后再按 README 上一节把 `port.json` 置为已验证。
+- **kernel-ports/7.4 已通过 OpenWrt 集成验证**（内核编译 + dtbs_check），但 `hardware_boot: false`：
+  固件能编出来，能否在真机点亮仍需你实机烧写一次。
 - `luci-app-cpufreq` / `luci-i18n-cpufreq-zh-cn`：上游缺少它依赖的 `cpufreq` 用户态包，默认移除。需要时自己加 feed 并加回 `packages.txt`。
 - `CONFIG_LUCI_LANG_zh_Hans`：上游 luci.mk 也有这个 tristate 总开关；翻译包是 HIDDEN 的，只能靠它启用（直接写 `luci-i18n-*-zh-cn=y` 会被 `make defconfig` 覆盖）。配置里已保留。
 - `luci-theme-argon` 系列：改从 `jerrykuku` 上游源码包编译；如果上游改了 `LUCI_BASENAME`，`luci-i18n-argon-config-zh-cn` 可能不存在，此时只是 warning，不影响构建。

@@ -1666,13 +1666,8 @@
     "PROC_STRIPPED": "omit (OpenWrt-only symbol from excluded optional proc debloat)",
     "NET_SMALL": "omit (OpenWrt-only symbol from excluded optional socket debloat)"
   },
-  "unresolved": [
-    {
-      "patch": "*",
-      "reason": "kernel-ports/7.4/ is a mechanical copy of the reviewed kernel-ports/7.3 set; no 7.4-rc4 rebase, ordered-apply, compile or dtbs_check run exists yet"
-    }
-  ],
-  "status": "mechanical-copy-of-7.3; NOT validated for 7.4-rc4",
+  "unresolved": [],
+  "status": "validated-for-7.4-rc4-in-openwrt",
   "excluded_conflicts": [
     {
       "patch": "911-kobject_add_broadcast_uevent.patch",
@@ -1697,5 +1692,15 @@
       "721-net-add-packet-mangeling.patch"
     ],
     "method": "patch -p1 -f -N in a clean tree, pending -> hack -> rockchip"
+  },
+  "ci_evidence": {
+    "kernel": "7.4-rc4",
+    "openwrt_integration": "validate-kernel-7.4.yml",
+    "ci_run": "https://github.com/hexos/openwrt-mangguog/actions/runs/46152939491",
+    "ordered_patch_apply": true,
+    "ordered_patch_count": 62,
+    "kernel_compile": true,
+    "dtbs_check": true,
+    "method": "OpenWrt target/linux/compile on the audited OpenWrt commit with this port staged; dtbs_check limited to rk3528-mangopi-m28c.dtb plus the three port bindings"
   }
 }
