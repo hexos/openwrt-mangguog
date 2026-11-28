@@ -1,5 +1,8 @@
-# Seed copied from kernel-ports/7.3 (itself an OpenWrt 6.18 seed).
-# NOT refreshed from a completed 7.4 config; regenerate with 'make kernel_menuconfig' once the 7.4-rc4 port compiles.
+# Regenerated for Linux 7.4-rc4: the kernel-ports/7.3 seed was resolved with
+#   make ARCH=arm64 olddefconfig
+# against the 7.4-rc4 Kconfig and folded back, so every symbol kbuild can ask
+# about already has a value (otherwise syncconfig aborts on (NEW) prompts in CI).
+# After the next kernel bump, repeat that procedure - see docs/MAINLINE-TRACKING.md.
 CONFIG_64BIT=y
 # CONFIG_ALLOW_DEV_COREDUMP is not set
 CONFIG_ARCH_BINFMT_ELF_EXTRA_PHDRS=y

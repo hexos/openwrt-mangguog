@@ -119,3 +119,29 @@ kernel.org 只给正式版发布 `sha256sums.asc`，`-rc` 的压缩包是 cgit *
 
 本地复现这套门禁需要：`gcc-aarch64-linux-gnu`、`dwarves`、`device-tree-compiler`、`bc`、`libelf-dev`，
 以及装在虚拟环境里的 `dtschema`（Ubuntu 24.04 的系统 `jsonschema` 是 Debian 包的，pip 直接装会冲突）。
+
+### 9.1 config 必须“没有 NEW 符号”
+
+第一次 CI 跑内核编译时死在 `syncconfig`：
+
+```text
+Google-Designed SoC family (ARCH_GOOGLE) [N/y/?] (NEW)
+make[7]: *** [scripts/kconfig/Makefile:85: syncconfig] Error 1
+```
+
+原因是 `kernel-ports/7.4` 的 config 是 6.18 种子的机械复制，7.4-rc4 新增了一批符号
+（`ARCH_GOOGLE`、`CHECK_WX`、`TCP_CONG_ROCCET`、`NET_DSA_TAG_KS8995` …）没有值；
+OpenWrt 的 `Kernel/Configure` 只做 `kconfig.pl` 合并、不做 `olddefconfig`，
+kbuild 的 `syncconfig` 遇到无值的新符号就直接失败（CI 无法交互回答）。
+
+修法与判据：
+
+1. 复现 CI 的真实上下文：`generic/config-7.4` + `rockchip/armv8/config-7.4` +
+   `profiles/m28c/target.config` 里的 `CONFIG_KERNEL_*` 覆盖项（`DEBUG_INFO`、`DEBUG_INFO_BTF`、
+   `BPF_EVENTS`、`CGROUPS`、`CGROUP_BPF`、`XDP_SOCKETS`）。
+2. `make ARCH=arm64 olddefconfig` 求出该上下文下的完整解，再把结果**折回**两份 config
+   （保留原种子里的显式 `# CONFIG_x is not set` 行，新符号按解出来的值补上）。
+3. 判据：`make ARCH=arm64 syncconfig` 在同样上下文下 **rc=0 且输出里没有 `(NEW)`**。
+
+7.4-rc4 的结果：`generic/config-7.4` 从 9930 行扩到 9863 个符号行（新增 714 个），
+`armv8/config-7.4` 保留 777 个目标相关符号并按 7.4 的真实取值刷新；`syncconfig` 通过。
