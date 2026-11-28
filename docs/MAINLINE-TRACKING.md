@@ -147,3 +147,36 @@ kbuild 的 `syncconfig` 遇到无值的新符号就直接失败（CI 无法交�
 
 7.4-rc4 的结果：`generic/config-7.4` 从 9930 行扩到 9863 个符号行（新增 714 个），
 `armv8/config-7.4` 保留 777 个目标相关符号并按 7.4 的真实取值刷新；`syncconfig` 通过。
+
+### 9.2 第三方 kmod 与 apk 的两个 mainline 陷阱
+
+完整固件构建暴露了两个和 `-rc` 内核强相关的问题（run 46169625173）：
+
+**a) 第三方 kmod 用了被删除的内核 API。** Linux 6.15 删除了 `net_device_ops.ndo_do_ioctl`，
+qmodem feed 的 Fibocom / Quectel QMI 与 MHI 驱动仍在用：
+
+```text
+qmi_wwan_f.c:1771: error: 'const struct net_device_ops' has no member named
+    'ndo_do_ioctl'; did you mean 'ndo_eth_ioctl'?
+```
+
+`scripts/patch-kmod-abi.sh` 在 feeds 安装后做幂等替换（按 `KERNEL_PATCHVER` 判断，< 6.15 跳过），
+7 个文件改完后 `.ko` 能正常编译并 strip。
+
+**b) apk 不接受 `-rc` 内核版本拼出来的 kmod 版本号。** 模块编好后打包失败：
+
+```text
+ERROR: info field 'version' has invalid value: package version is invalid
+ERROR: failed to create package: package version is invalid
+```
+
+OpenWrt 的 `include/kernel.mk` 用 `$(subst -rc,_rc,$(LINUX_VERSION))` 生成 kmod 版本
+（`7.4_rc4.1.0-r5`），而 apk 的版本语法不允许 suffix 之后再出现 `.数字`。这不是本仓库能改的
+上游行为，所以 `profiles/m28c/target.config` 里显式关掉 apk：
+
+```text
+# CONFIG_USE_APK is not set
+```
+
+改用 opkg（`.ipk`）后版本号不再受 apk 语法限制，第三方 kmod 生态（qmodem 等）本来也是按 opkg 测试的。
+如果以后要回到 apk，必须先让 kmod 版本号合法化（例如内核版本改用不带 `-rc` 的写法）。
