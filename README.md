@@ -20,6 +20,14 @@
 
 带私人配置仓库的入口是 **编译 OpenWrt M28C 固件（支持私人配置仓库）**，参数完全一致。
 
+### 最近一次成功构建
+
+- 运行记录：[46188048076](https://github.com/hexos/openwrt-mangguog/actions/runs/46188048076)
+- 内核：**Linux 7.4-rc4**（kernel.org mainline，含 -rc），包管理器：opkg（`.ipk`）
+- 产物工件：`openwrt-4-m28c-ce51f2ff0f34914f9c8d0fee7ef3bf6d2d292d20（53 MB）`
+- 固件文件：`openwrt-rockchip-armv8-widora_mangopi-m28c-squashfs-sysupgrade.img.gz`（47.8 MB），SHA256 `4a61e9185bef43879c62987eb3a49d9c413d9f1ef3a1a9c6eafc2f239b282f1c`
+
+
 ### 工作流输入
 
 | 输入 | 默认 | 说明 |

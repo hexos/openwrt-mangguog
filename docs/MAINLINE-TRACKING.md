@@ -118,6 +118,7 @@ kernel.org 只给正式版发布 `sha256sums.asc`，`-rc` 的压缩包是 cgit *
 | binding | `dt_binding_check` 对 `rockchip-thermal.yaml`、`arm/rockchip.yaml`、`gpio-export.yaml` 全部 rc=0（dtschema 2026.9） |
 | OpenWrt 集成 | `validate-kernel-7.4.yml` 通过：`make target/linux/compile` + M28C `dtbs_check` + 三个 binding 的 `dt_binding_check`（[run 46152939491](https://github.com/hexos/openwrt-mangguog/actions/runs/46152939491)） |
 | 闸门 | `port.json` 的 `validated` 已置真、`unresolved` 为空 → 固件构建放行（`hardware_boot` 仍为 false） |
+| 完整固件 | ✅ [run 46188048076](https://github.com/hexos/openwrt-mangguog/actions/runs/46188048076)：`openwrt-rockchip-armv8-widora_mangopi-m28c-squashfs-sysupgrade.img.gz`（47.8 MB，SHA256 `4a61e918…f1c`），内核包版本形如 `7.4_rc4-r1`，kmod 形如 `7.4_rc4.1.0-r5` |
 
 本地复现这套门禁需要：`gcc-aarch64-linux-gnu`、`dwarves`、`device-tree-compiler`、`bc`、`libelf-dev`，
 以及装在虚拟环境里的 `dtschema`（Ubuntu 24.04 的系统 `jsonschema` 是 Debian 包的，pip 直接装会冲突）。
