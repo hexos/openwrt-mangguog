@@ -180,3 +180,22 @@ OpenWrt 的 `include/kernel.mk` 用 `$(subst -rc,_rc,$(LINUX_VERSION))` 生成 k
 
 改用 opkg（`.ipk`）后版本号不再受 apk 语法限制，第三方 kmod 生态（qmodem 等）本来也是按 opkg 测试的。
 如果以后要回到 apk，必须先让 kmod 版本号合法化（例如内核版本改用不带 `-rc` 的写法）。
+
+### 9.3 mac80211（backports）跟不上 7.x 的无线 API
+
+换成 opkg 后构建又前进了很长一段（run 46179500146，跑到约 70 分钟），最后死在 OpenWrt 自带的
+mac80211 包：
+
+```text
+net/wireless/core.c:1852: error: too few arguments to function
+    'wireless_nlevent_flush'; expected 1, have 0
+```
+
+7.x 把 `wireless_nlevent_flush()` 改成 `wireless_nlevent_flush(struct net *net)`；
+OpenWrt 用的 backports-7.2 还是无参调用，而 mainline 自己在同一处写的是
+`wireless_nlevent_flush(dev_net(dev))`。
+
+- `patches/mac80211/999-wireless-nlevent-flush-netns.patch`：一行补丁，改法与 mainline 一致
+- `scripts/patch-mac80211-compat.sh`：内核大版本 ≥ 7 且 profile 含 mac80211 时，把补丁放进
+  `package/kernel/mac80211/patches/subsys/`（该目录在 `build/` 之后应用，编号 999 保证最后生效）
+- 本地用真实的 backports-7.2 源码 `patch -p1 --dry-run` 验证可应用

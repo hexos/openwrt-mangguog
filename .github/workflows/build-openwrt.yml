@@ -320,6 +320,12 @@ jobs:
           # 在 7.4 mainline 上直接编译失败。脚本幂等，并按内核版本决定是否需要改。
           scripts/patch-kmod-abi.sh "$OPENWRT_DIR"
 
+      - name: 修补 mac80211 在 mainline 7.x 上的编译兼容性
+        run: |
+          set -eu
+          # 7.x 的 wireless_nlevent_flush() 变成带 netns 参数，backports-7.2 还是无参调用。
+          scripts/patch-mac80211-compat.sh "$OPENWRT_DIR"
+
       - name: 注入 M28C 板级支持
         run: |
           set -eu

@@ -1,0 +1,13 @@
+diff --git a/net/wireless/core.c b/net/wireless/core.c
+index ed72803..68c4ab7 100644
+--- a/net/wireless/core.c
++++ b/net/wireless/core.c
+@@ -1849,7 +1849,7 @@ static int cfg80211_netdev_notifier_call(struct notifier_block *nb,
+ 		return NOTIFY_DONE;
+ 	}
+ 
+-	wireless_nlevent_flush();
++	wireless_nlevent_flush(dev_net(dev));
+ 
+ 	return NOTIFY_OK;
+ }
