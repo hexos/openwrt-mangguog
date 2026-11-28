@@ -313,6 +313,13 @@ jobs:
           scripts/prepare-packages.sh "$OPENWRT_DIR"
           scripts/apply-compile-optimizations.sh "$OPENWRT_DIR"
 
+      - name: 修补第三方 kmod 的内核 ABI
+        run: |
+          set -eu
+          # Linux 6.15 删掉 ndo_do_ioctl，qmodem feed 里的 Fibocom/Quectel 驱动仍在用，
+          # 在 7.4 mainline 上直接编译失败。脚本幂等，并按内核版本决定是否需要改。
+          scripts/patch-kmod-abi.sh "$OPENWRT_DIR"
+
       - name: 注入 M28C 板级支持
         run: |
           set -eu
