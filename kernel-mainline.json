@@ -1,9 +1,9 @@
 {
   "moniker": "mainline",
-  "version": "7.4-rc4",
+  "version": "7.4-rc5",
   "series": "7.4",
-  "sha256": "9f13091e6dd2d3576ad86e0c42ffa76b9993805a3f3a00f06981b242ea48aef9",
+  "sha256": "f0571c1b8c3d456aba382c78b3e797ff586532074f06a4650bf4a5347c490899",
   "sha256_source": "git.kernel.org-tarball",
-  "source": "https://git.kernel.org/torvalds/t/linux-7.4-rc4.tar.gz",
-  "released": "2026-11-22"
+  "source": "https://git.kernel.org/torvalds/t/linux-7.4-rc5.tar.gz",
+  "released": "2026-11-29"
 }
