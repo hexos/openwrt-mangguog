@@ -41,7 +41,13 @@ kernel_patchver="$(
 kernel_dir="${KERNEL_DIR:-}"
 if [ -z "$kernel_dir" ]; then
   shopt -s nullglob
-  for candidate in "$OPENWRT_DIR"/build_dir/target-*/linux-*/; do
+  # 现代 OpenWrt 把内核解到两级目录：
+  #   build_dir/target-<arch>_<libc>/linux-<board>_<subtarget>/linux-<version>/
+  # 老版本是单级：build_dir/target-*/linux-<board>_<subtarget>/。
+  # 两种都要试，否则会误报“没有准备好的内核树”。
+  for candidate in \
+    "$OPENWRT_DIR"/build_dir/target-*/linux-*/linux-*/ \
+    "$OPENWRT_DIR"/build_dir/target-*/linux-*/; do
     [ -d "$candidate/arch/arm64/boot/dts/rockchip" ] || continue
     kernel_dir="$candidate"
     break
@@ -50,7 +56,10 @@ if [ -z "$kernel_dir" ]; then
 fi
 
 if [ -z "$kernel_dir" ]; then
-  die "没有找到已准备的内核源码树（build_dir/target-*/linux-*/arch/arm64/boot/dts/rockchip）。
+  die "没有找到已准备的内核源码树，已查找：
+  build_dir/target-*/linux-*/linux-*/arch/arm64/boot/dts/rockchip（现代布局）
+  build_dir/target-*/linux-*/arch/arm64/boot/dts/rockchip（旧布局）
+在 ${OPENWRT_DIR} 下。
 请先运行：cd ${OPENWRT_DIR} && make target/linux/prepare"
 fi
 need_dir "$kernel_dir"

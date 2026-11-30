@@ -244,6 +244,43 @@ grep -q 'rk3528.dtsi' "$workdir/dts-nosoc.log" || fail "缺少 rk3528.dtsi 的�
 pass "内核缺少 RK3528 DTS 时错误信息明确"
 
 # ---------------------------------------------------------------
+# 5d/5e/5f. 自动发现内核树：现代两级布局、旧单级布局、都没有
+#   （CI 里曾因只匹配旧布局而误报“没有准备好的内核树”）
+# ---------------------------------------------------------------
+write_full_dtsi() {
+  {
+    echo "/ {"
+    echo "	soc: soc {"
+    for label in $refs; do
+      printf '\t\t%s: node-%s {\n\t\t\tstatus = "okay";\n\t\t};\n' "$label" "$label"
+    done
+    echo "	};"
+    echo "};"
+  } > "$1"
+}
+
+nested_kern_dts="$tree/build_dir/target-aarch64_generic_musl/linux-rockchip_armv8/linux-6.18.64/arch/arm64/boot/dts/rockchip"
+mkdir -p "$nested_kern_dts"
+write_full_dtsi "$nested_kern_dts/rk3528.dtsi"
+bash "$CHECK_SCRIPT" "$tree" > "$workdir/dts-nested.log" 2>&1 \
+  || { cat "$workdir/dts-nested.log"; fail "现代两级 build_dir 布局下自动发现内核树失败"; }
+pass "自动发现内核树：现代两级布局"
+
+write_full_dtsi "$kern_dts/rk3528.dtsi"
+rm -rf "$tree/build_dir/target-aarch64_generic_musl"
+bash "$CHECK_SCRIPT" "$tree" > "$workdir/dts-legacy.log" 2>&1 \
+  || { cat "$workdir/dts-legacy.log"; fail "旧单级 build_dir 布局下自动发现内核树失败"; }
+pass "自动发现内核树：旧单级布局"
+
+rm -rf "$tree/build_dir"
+if bash "$CHECK_SCRIPT" "$tree" > "$workdir/dts-none.log" 2>&1; then
+  fail "没有内核树时本应失败"
+fi
+grep -q '现代布局' "$workdir/dts-none.log" || fail "找不到内核树时没有说明查找过的布局"
+grep -q '旧布局' "$workdir/dts-none.log" || fail "找不到内核树时没有说明查找过的布局"
+pass "找不到内核树时报错列出两种布局"
+
+# ---------------------------------------------------------------
 # 6. 板级文件完整性
 # ---------------------------------------------------------------
 board_dir="$PROJECT_DIR/board/m28c"

@@ -86,12 +86,23 @@ jobs:
         run: |
           set -eu
           python3 scripts/kernel-release.py resolve --output kernel-mainline.json --reuse kernel-mainline.json
-          # 漂移检测的目的是发现 OpenWrt main 与板级支持的变化，因此移植集尚未验证时
-          # 只告警并继续用 OpenWrt 自带内核；真正发布固件的构建仍然失败关闭。
-          if python3 scripts/prepare-kernel-port.py "$OPENWRT_DIR" --lock kernel-mainline.json; then
-            bash scripts/sync-kernel-lock.sh "$OPENWRT_DIR"
+          series=$(python3 -c 'import json; print(json.load(open("kernel-mainline.json"))["series"])')
+          port="kernel-ports/$series/port.json"
+          head_sha=$(git -C "$OPENWRT_DIR" rev-parse HEAD)
+          pinned=""
+          if [ -f "$port" ]; then
+            pinned=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1])).get("source_openwrt_commit", ""))' "$port")
+          fi
+          # 漂移检测跟的是滚动 main，而移植集是按某个审计提交验证的：
+          # 提交对不上时注入移植集本来就会被 prepare-kernel-port.py 拒绝，
+          # 这里提前判定，避免把“按设计跳过”打成一片错误日志。
+          if [ -z "$pinned" ]; then
+            echo "::warning::没有 kernel-ports/$series 移植集，本次漂移检测使用 OpenWrt 自带内核"
+          elif [ "$pinned" != "$head_sha" ]; then
+            echo "::notice::漂移检测跟踪滚动 main（$head_sha），移植集基线是 $pinned；跳过移植集注入，用上游自带内核验证板级支持"
           else
-            echo "::warning::kernel-mainline 移植集尚未验证通过，本次漂移检测使用 OpenWrt 自带内核"
+            python3 scripts/prepare-kernel-port.py "$OPENWRT_DIR" --lock kernel-mainline.json
+            bash scripts/sync-kernel-lock.sh "$OPENWRT_DIR"
           fi
 
       - name: 打印内核信息
