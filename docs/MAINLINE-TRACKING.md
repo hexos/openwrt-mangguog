@@ -118,7 +118,7 @@ kernel.org 只给正式版发布 `sha256sums.asc`，`-rc` 的压缩包是 cgit *
 | binding | `dt_binding_check` 对 `rockchip-thermal.yaml`、`arm/rockchip.yaml`、`gpio-export.yaml` 全部 rc=0（dtschema 2026.9） |
 | OpenWrt 集成 | `validate-kernel-7.4.yml` 通过：`make target/linux/compile` + M28C `dtbs_check` + 三个 binding 的 `dt_binding_check`（[run 46152939491](https://github.com/hexos/openwrt-mangguog/actions/runs/46152939491)） |
 | 闸门 | `port.json` 的 `validated` 已置真、`unresolved` 为空 → 固件构建放行（`hardware_boot` 仍为 false） |
-| 完整固件 | ✅ [run 46188048076](https://github.com/hexos/openwrt-mangguog/actions/runs/46188048076)：`openwrt-rockchip-armv8-widora_mangopi-m28c-squashfs-sysupgrade.img.gz`（47.8 MB，SHA256 `4a61e918…f1c`），内核包版本形如 `7.4_rc4-r1`，kmod 形如 `7.4_rc4.1.0-r5` |
+| 完整固件 | ✅ 7.4-rc4：[run 46188048076](https://github.com/hexos/openwrt-mangguog/actions/runs/46188048076)（SHA256 `4a61e918…f1c`）；7.4-rc5：[run 46412588768](https://github.com/hexos/openwrt-mangguog/actions/runs/46412588768)（SHA256 `7819f6dc…c51a`） |
 
 本地复现这套门禁需要：`gcc-aarch64-linux-gnu`、`dwarves`、`device-tree-compiler`、`bc`、`libelf-dev`，
 以及装在虚拟环境里的 `dtschema`（Ubuntu 24.04 的系统 `jsonschema` 是 Debian 包的，pip 直接装会冲突）。
@@ -200,3 +200,36 @@ OpenWrt 用的 backports-7.2 还是无参调用，而 mainline 自己在同一�
 - `scripts/patch-mac80211-compat.sh`：内核大版本 ≥ 7 且 profile 含 mac80211 时，把补丁放进
   `package/kernel/mac80211/patches/subsys/`（该目录在 `build/` 之后应用，编号 999 保证最后生效）
 - 本地用真实的 backports-7.2 源码 `patch -p1 --dry-run` 验证可应用
+
+### 9.4 漂移检测曾因“找不到内核树”误报（已修）
+
+每週 `track-main.yml` 在「校验 DTS 标签」这一步红过一次（run 46324675406）：
+
+```text
+错误: 没有找到已准备的内核源码树
+（build_dir/target-*/linux-*/arch/arm64/boot/dts/rockchip）
+```
+
+根因：`check-dts-labels.sh` 的自动发现只匹配**旧单级布局**
+`build_dir/target-*/linux-<board>_<subtarget>/`，而现代 OpenWrt 把内核解到**两级**：
+`build_dir/target-<arch>_<libc>/linux-<board>_<subtarget>/linux-<version>/`。
+测试一直用 `KERNEL_DIR` 显式指定路径，所以这个 bug 一直没暴露。
+
+修复：
+
+- `check-dts-labels.sh` 先找两级布局、再回退单级布局；都找不到时报错里列出两种查找路径
+- `tests/test-board-support.sh` 补了 3 个用例（两级自动发现、单级自动发现、都没有时的报错内容）
+- `track-main.yml`：滚动 main 与移植集基线提交不一致时明确跳过移植集注入并打 notice
+  （这本来就是设计行为——移植集是按审计提交验证的，跟滚动 main 永远对不上，
+  以前让 `prepare-kernel-port.py` 抛错看起来像故障）
+
+修复后 run 46422051595 全绿：内核编译通过、DTS 标签预检「69 个标签全部在内核树中定义」、
+U-Boot 变体编译通过。
+
+### 9.5 同系列的 -rc 可以直接沿用移植集
+
+2026-11-30 kernel.org 把 mainline 推到 7.4-rc5，每日工作流自动提交锁文件后触发了完整构建
+（[run 46412588768](https://github.com/hexos/openwrt-mangguog/actions/runs/46412588768)）：
+62 个补丁在 7.4-rc5 上仍按序零 fuzz 应用，固件正常产出（47.8 MB，
+SHA256 `7819f6dc…ec51a`）。这说明同系列的 -rc 之间补丁通常无需改动，但 `dtbs_check`
+不会在固件构建里跑，需要证据时仍应手动跑一次 `validate-kernel-7.4.yml`。

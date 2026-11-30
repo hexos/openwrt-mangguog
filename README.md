@@ -22,27 +22,10 @@
 
 ### 最近一次成功构建
 
-- 运行记录：[46188048076](https://github.com/hexos/openwrt-mangguog/actions/runs/46188048076)
-- 内核：**Linux 7.4-rc4**（kernel.org mainline，含 -rc），包管理器：opkg（`.ipk`）
-- 产物工件：`openwrt-4-m28c-ce51f2ff0f34914f9c8d0fee7ef3bf6d2d292d20（53 MB）`
-- 固件文件：`openwrt-rockchip-armv8-widora_mangopi-m28c-squashfs-sysupgrade.img.gz`（47.8 MB），SHA256 `4a61e9185bef43879c62987eb3a49d9c413d9f1ef3a1a9c6eafc2f239b282f1c`
-
-
-### 工作流输入
-
-| 输入 | 默认 | 说明 |
-| --- | --- | --- |
-| `openwrt_ref` | `ce51f2ff0f34914f9c8d0fee7ef3bf6d2d292d20` | 已审计的 OpenWrt 提交；mainline 内核更新由 `kernel-mainline.json` 和 kernel.org 解析器控制 |
-| `profile` | `m28c` | 编译配置方案，对应 `profiles/<profile>/` |
-| `custom_config_repo` | 空 | 私人配置仓库 URL；留空只用本地 overlay |
-| `custom_config_branch` | `main` | 私人仓库分支 / 标签 |
-| `custom_config_required` | `false` | 私人仓库拉取失败是否终止构建 |
-| `extra_feeds` | 空 | 追加 feeds，每行一个 `src-git ...` |
-| `extra_packages` | 空 | 追加软件包；`-包名` 表示禁用 |
-| `extra_config` | 空 | 追加原始 `.config` 行 |
-| `upload_packages` | `false` | 是否把 `bin/packages` 一起归档 |
-| `verbose_fallback` | `true` | 失败后用 `make -j1 V=s` 重试一次 |
-| `enable_bbrv3` | `true` | 注入内置 BBRv3 补丁；关掉就用上游 BBR v1 |
+- 运行记录：[46412588768](https://github.com/hexos/openwrt-mangguog/actions/runs/46412588768)
+- 内核：**Linux 7.4-rc5**（kernel.org mainline，含 -rc），包管理器：opkg（`.ipk`）
+- 产物工件：`openwrt-2-m28c-ce51f2ff0f34914f9c8d0fee7ef3bf6d2d292d20（53 MB）`
+- 固件文件：`openwrt-rockchip-armv8-widora_mangopi-m28c-squashfs-sysupgrade.img.gz`（47.8 MB），SHA256 `7819f6dc80bc19329b8fc702a66bdb8ca8a1a6ab2bcdaa8706e8994caefec51a`
 
 ---
 
