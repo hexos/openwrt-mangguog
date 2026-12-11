@@ -1497,11 +1497,17 @@ index ecf11be..6ec3101 100644
  		break;
  	case BBR_PROBE_RTT:
  		bbr->pacing_gain = BBR_UNIT;
-@@ -1021,141 +983,1379 @@ static void bbr_update_gains(struct sock *sk)
+@@ -1021,141 +983,1385 @@ static void bbr_update_gains(struct sock *sk)
  	}
  }
  
 -static void bbr_update_model(struct sock *sk, const struct rate_sample *rs)
++__bpf_kfunc static u32 bbr_sndbuf_expand(struct sock *sk)
++{
++	/* Provision 3 * cwnd since BBR may slow-start even during recovery. */
++	return 3;
++}
++
 +/* Incorporate a new bw sample into the current window of our max filter. */
 +static void bbr_take_max_bw_sample(struct sock *sk, u32 bw)
  {
@@ -2954,7 +2960,7 @@ index ecf11be..6ec3101 100644
  	.cwnd_event_tx_start	= bbr_cwnd_event_tx_start,
  	.ssthresh	= bbr_ssthresh,
  	.tso_segs	= bbr_tso_segs,
-@@ -1163,11 +2363,14 @@ static struct tcp_congestion_ops tcp_bbr_cong_ops __read_mostly = {
+@@ -1163,11 +2369,14 @@ static struct tcp_congestion_ops tcp_bbr_cong_ops __read_mostly = {
  	.set_state	= bbr_set_state,
  };
  
@@ -2969,7 +2975,7 @@ index ecf11be..6ec3101 100644
  BTF_ID_FLAGS(func, bbr_cwnd_event_tx_start)
  BTF_ID_FLAGS(func, bbr_ssthresh)
  BTF_ID_FLAGS(func, bbr_tso_segs)
-@@ -1203,5 +2406,12 @@ MODULE_AUTHOR("Van Jacobson <vanj@google.com>");
+@@ -1203,5 +2412,12 @@ MODULE_AUTHOR("Van Jacobson <vanj@google.com>");
  MODULE_AUTHOR("Neal Cardwell <ncardwell@google.com>");
  MODULE_AUTHOR("Yuchung Cheng <ycheng@google.com>");
  MODULE_AUTHOR("Soheil Hassas Yeganeh <soheil@google.com>");
