@@ -100,46 +100,11 @@
 		};
 	};
 
+	/*
+	 * 风扇由用户态 fancontrol 守护进程独占控制，避免内核 thermal 与
+	 * 用户态同时写 pwm1（见 local-packages/fancontrol）。
+	 */
 	cooling-maps {
-		map-cpu-fan-start {
-			trip = <&cpu_fan_start>;
-			cooling-device = <&fan 1 1>;
-		};
-
-		map-cpu-fan-low {
-			trip = <&cpu_fan_low>;
-			cooling-device = <&fan 2 2>;
-		};
-
-		map-cpu-fan-mid-low {
-			trip = <&cpu_fan_mid_low>;
-			cooling-device = <&fan 3 3>;
-		};
-
-		map-cpu-fan-mid {
-			trip = <&cpu_fan_mid>;
-			cooling-device = <&fan 4 4>;
-		};
-
-		map-cpu-fan-mid-high {
-			trip = <&cpu_fan_mid_high>;
-			cooling-device = <&fan 5 5>;
-		};
-
-		map-cpu-fan-high {
-			trip = <&cpu_fan_high>;
-			cooling-device = <&fan 6 6>;
-		};
-
-		map-cpu-fan-boost {
-			trip = <&cpu_fan_boost>;
-			cooling-device = <&fan 7 7>;
-		};
-
-		map-cpu-fan-full {
-			trip = <&cpu_fan_full>;
-			cooling-device = <&fan 8 8>;
-		};
 	};
 };
 

@@ -172,3 +172,19 @@ v2ray-geoip
 v2ray-geosite
 # v2dat：sbwml/v2ray-geodata 里没有这个包（只有 geoip/geosite），上游也没有，
 # 保留会导致“可选包未选中”告警，故移除。需要时自行加 feed。
+
+# ============================================================
+# 温度显示 + 风扇控制中心（从 87-7.3 移植到 RK3528/M28C）
+# ============================================================
+# pwm-fan 驱动 + 用户态守护进程（内核 thermal 的 cooling-map 已从板级 DTS 移除，
+# pwm1 由 fancontrol 独占控制）
+kmod-hwmon-pwmfan
+fancontrol
+luci-app-fancontrol
+luci-app-m28c-temp
+# Lua 控制器 / ucode 运行依赖
+lua
+luci-lib-nixio
+luci-lua-runtime
+rpcd-mod-ucode
+ucode-mod-fs

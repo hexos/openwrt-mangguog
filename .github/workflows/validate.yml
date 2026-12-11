@@ -71,6 +71,18 @@ jobs:
         run: |
           bash tests/test-qmodem-selection.sh
 
+      - name: 温度显示 / 风扇控制移植校验
+        run: |
+          bash tests/test-temp-fan.sh
+
+      - name: apk 版本号改写校验
+        run: |
+          bash tests/test-apk-version.sh
+
+      - name: BBRv3 补丁集校验
+        run: |
+          bash tests/test-bbrv3.sh
+
       - name: SmartDNS 预编译包 latest 与分页更新校验
         run: |
           bash tests/test-smartdns-prebuilt-update.sh

@@ -23,7 +23,7 @@
 ### 最近一次成功构建
 
 - 运行记录：[46412588768](https://github.com/hexos/openwrt-mangguog/actions/runs/46412588768)
-- 内核：**Linux 7.4-rc5**（kernel.org mainline，含 -rc），包管理器：opkg（`.ipk`）
+- 内核：**Linux 7.4-rc5**（kernel.org mainline，含 -rc），包管理器：apk（`.apk`）
 - 产物工件：`openwrt-2-m28c-ce51f2ff0f34914f9c8d0fee7ef3bf6d2d292d20（53 MB）`
 - 固件文件：`openwrt-rockchip-armv8-widora_mangopi-m28c-squashfs-sysupgrade.img.gz`（47.8 MB），SHA256 `7819f6dc80bc19329b8fc702a66bdb8ca8a1a6ab2bcdaa8706e8994caefec51a`
 
@@ -137,7 +137,7 @@ docs/                                   # 移植说明、维护、历史改进�
 4. 恢复 `dl/` 与 ccache 缓存
 5. `scripts/add-feeds.sh` 合并 feeds → `feeds update/install -a` → `scripts/prepare-packages.sh`（第三方源码、aic8800、smartdns-prebuilt、local-packages）→ 编译优化
 6. **`scripts/apply-board-support.sh` 注入 M28C 板级支持**（按内核版本选 DTS）
-7. 注入内核补丁（BBRv3 + generic hack + rockchip 目标补丁）→ 计算 BBRv3 实际生效状态
+7. 修正 `-rc` 内核版本号以适配 apk 打包 → 注入内核补丁（BBRv3 + generic hack + rockchip 目标补丁）→ 计算 BBRv3 实际生效状态
 8. 打印/记录 BBR 版本
 9. 放置 overlay（本地 `files/` 优先，其次私人配置仓库）
 10. 生成 `.config` → `make defconfig` → **配置审计**（设备符号 / 必需包 / 禁用包）
@@ -194,9 +194,10 @@ scripts/check-dts-labels.sh "$OPENWRT_DIR"   # 需先 make target/linux/prepare
 - `CONFIG_LUCI_LANG_zh_Hans`：上游 luci.mk 也有这个 tristate 总开关；翻译包是 HIDDEN 的，只能靠它启用（直接写 `luci-i18n-*-zh-cn=y` 会被 `make defconfig` 覆盖）。配置里已保留。
 - `luci-theme-argon` 系列：改从 `jerrykuku` 上游源码包编译；如果上游改了 `LUCI_BASENAME`，`luci-i18n-argon-config-zh-cn` 可能不存在，此时只是 warning，不影响构建。
 - AIC8800 驱动随内核/`mac80211` 演进可能编译失败；临时规避：`extra_packages` 填 `-kmod-aic8800-sdio`。
+- 固件已改用 apk（`.apk`）打包；`local-packages/smartdns-prebuilt` 的上游预编译资产仍是 `.ipk`，apk 无法安装，因此默认未选中（`-smartdns` / `-luci-app-smartdns`）。需要 SmartDNS 时请改用源码包。
 - BBRv3 补丁按内核版本从 `patches/kernel/bbrv3/kernel-<ver>/` 选取。main 换内核后若本仓库还没补齐对应版本，
   会自动跳过并回退 BBR v1（日志与 step summary 里有 warning），不会让构建失败；要强制校验用 `BBRV3_STRICT=1`。
-  当前只有 `kernel-6.12` / `kernel-6.18` 两套，7.4 mainline 会自动回退 v1。
+  当前有 `kernel-6.12` / `kernel-6.18` / `kernel-7.4` 三套，7.4 mainline 默认启用 BBRv3。
 
 ---
 

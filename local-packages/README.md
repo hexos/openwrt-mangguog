@@ -1,5 +1,9 @@
 # 本地 OpenWrt 软件包
 
+从 87-7.3 移植并适配 M28C（RK3528）的插件：
+`fancontrol` + `luci-app-fancontrol` + `luci-app-m28c-temp`。
+板级 DTS 里的内核 fan cooling-map 已移除，`pwm1` 由用户态 fancontrol 独占控制。
+
 把本地 OpenWrt 软件包源码目录放在这里：
 
 ```text
