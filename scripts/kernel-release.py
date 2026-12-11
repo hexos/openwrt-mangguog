@@ -23,6 +23,8 @@ from pathlib import Path
 import re
 import sys
 import tempfile
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -80,6 +82,38 @@ def signed_sums_url(version):
     return canonical_source(version).rsplit("/", 1)[0] + "/sha256sums.asc"
 
 
+class TransientFetchError(Exception):
+    """A reply worth retrying: the host answered but the body was empty.
+
+    git.kernel.org occasionally returns an empty 200 for an -rc tarball while a
+    release is being propagated.  That is not a reason to fail a whole CI run.
+    """
+
+
+RETRY_ATTEMPTS = 3
+RETRY_BASE_DELAY = 5  # seconds, doubled after each failed attempt
+
+
+def with_retry(operation, label):
+    """Run a network operation, retrying transient transport failures.
+
+    Retries cover OSError (which includes URLError/HTTPError and timeouts) and
+    empty-body replies.  Programming errors such as ValueError (non-official
+    redirect, oversized metadata) are never retried.
+    """
+    delay = RETRY_BASE_DELAY
+    for attempt in range(1, RETRY_ATTEMPTS + 1):
+        try:
+            return operation()
+        except (TransientFetchError, OSError) as error:
+            if attempt >= RETRY_ATTEMPTS:
+                raise
+            print("kernel-release: {} attempt {}/{} failed ({}); retrying in {}s".format(
+                label, attempt, RETRY_ATTEMPTS, error, delay), file=sys.stderr)
+            time.sleep(delay)
+            delay *= 2
+
+
 def fetch_text(url):
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(request, timeout=45) as response:
@@ -90,6 +124,8 @@ def fetch_text(url):
         content = response.read(MAX_RESPONSE + 1)
     if len(content) > MAX_RESPONSE:
         raise ValueError("Kernel metadata response is too large")
+    if not content:
+        raise TransientFetchError("Empty kernel metadata response for {}".format(url))
     return content.decode("utf-8")
 
 
@@ -111,7 +147,7 @@ def stream_sha256(url):
                 raise ValueError("Kernel tarball is larger than expected")
             digest.update(chunk)
     if total == 0:
-        raise ValueError("Empty kernel tarball response for {}".format(url))
+        raise TransientFetchError("Empty kernel tarball response for {}".format(url))
     return digest.hexdigest()
 
 
@@ -196,9 +232,13 @@ def resolve_lock(releases_text, checksums_text=None, series=None, sha256=None,
             raise ValueError("Resolving {} needs the official tarball; pass --sha256, "
                              "--checksums-file or --reuse".format(version))
         elif is_rc(version):
-            digest, digest_source = stream_sha256(source), "git.kernel.org-tarball"
+            digest = with_retry(lambda: stream_sha256(source),
+                                "sha256 of {}".format(version))
+            digest_source = "git.kernel.org-tarball"
         else:
-            digest = checksum_for(fetch_text(signed_sums_url(version)), version)
+            digest = with_retry(
+                lambda: checksum_for(fetch_text(signed_sums_url(version)), version),
+                "sha256sums.asc for {}".format(version))
             digest_source = "kernel.org-sha256sums.asc"
     lock = {
         "moniker": MONIKER,

@@ -243,5 +243,65 @@ class ApplyTests(unittest.TestCase):
         self.assertEqual(before, self.snapshot())
 
 
+class RetryTests(unittest.TestCase):
+    """kernel.org 偶发空响应/网络抖动时，解析应重试而不是让整次构建失败。"""
+
+    def test_empty_body_is_retried_then_succeeds(self):
+        attempts = []
+
+        def flaky():
+            attempts.append(1)
+            if len(attempts) < 3:
+                raise release.TransientFetchError("empty body")
+            return SHA
+
+        with patch.object(release.time, "sleep") as slept:
+            result = release.with_retry(flaky, "test")
+        self.assertEqual(result, SHA)
+        self.assertEqual(len(attempts), 3)
+        self.assertEqual(slept.call_count, 2)
+
+    def test_transport_error_retries_then_propagates(self):
+        attempts = []
+
+        def always_fails():
+            attempts.append(1)
+            raise OSError("connection reset")
+
+        with patch.object(release.time, "sleep") as slept:
+            with self.assertRaisesRegex(OSError, "connection reset"):
+                release.with_retry(always_fails, "test")
+        self.assertEqual(len(attempts), release.RETRY_ATTEMPTS)
+        self.assertEqual(slept.call_count, release.RETRY_ATTEMPTS - 1)
+
+    def test_value_error_is_never_retried(self):
+        attempts = []
+
+        def programming_error():
+            attempts.append(1)
+            raise ValueError("non-official redirect")
+
+        with patch.object(release.time, "sleep") as slept:
+            with self.assertRaises(ValueError):
+                release.with_retry(programming_error, "test")
+        self.assertEqual(len(attempts), 1)
+        slept.assert_not_called()
+
+    def test_rc_resolve_retries_empty_tarball(self):
+        attempts = []
+
+        def flaky(url):
+            attempts.append(url)
+            if len(attempts) < 2:
+                raise release.TransientFetchError("empty body")
+            return SHA
+
+        with patch.object(release, "stream_sha256", side_effect=flaky), \
+             patch.object(release.time, "sleep"):
+            lock = release.resolve_lock(fixture())
+        self.assertEqual(lock["sha256"], SHA)
+        self.assertEqual(len(attempts), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

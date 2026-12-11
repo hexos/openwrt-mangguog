@@ -107,8 +107,10 @@ printf '%s' "$list_out" | python3 -c 'import json,sys; json.load(sys.stdin)' \
   || { echo "rpcd list 输出不是合法 JSON"; exit 1; }
 
 # 用假的 tempinfo 避免依赖 /sbin
+# 注意：不能用 printf 的 \xHH 转义 —— CI 的 /bin/sh 是 dash，POSIX printf
+# 只认八进制 \ooo，\x 会被原样输出。这里直接写 UTF-8 的 ° 字节。
 fake_ti="$tmp/fake-tempinfo"
-printf '#!/bin/sh\nprintf "CPU: 45.2\\xc2\\xb0C"\n' > "$fake_ti"
+printf '#!/bin/sh\necho "CPU: 45.2°C"\n' > "$fake_ti"
 chmod +x "$fake_ti"
 # 注意：带参数的 JSON 走 stdin，插件必须读掉它才能正常返回
 call_out="$(printf '{}' | TEMPINFO_BIN="$fake_ti" sh "$RPCD_PLUGIN" call tempinfo)"
