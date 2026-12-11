@@ -178,9 +178,7 @@ kmod-hwmon-pwmfan
 fancontrol
 luci-app-fancontrol
 luci-app-m28c-temp
-# Lua 控制器 / ucode 运行依赖
+# luci-app-fancontrol 是 Lua 控制器，需要 lua + nixio + luci-lua-runtime
 lua
 luci-lib-nixio
 luci-lua-runtime
-rpcd-mod-ucode
-ucode-mod-fs

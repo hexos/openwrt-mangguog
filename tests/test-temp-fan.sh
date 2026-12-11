@@ -41,11 +41,18 @@ grep -q '+luci-lua-runtime' "$ui/Makefile" || { echo "界面包缺少 luci-lua-r
 tp="$LP/luci-app-m28c-temp"
 [ -x "$tp/files/tempinfo" ] || { echo "缺少 tempinfo 或不可执行"; exit 1; }
 sh -n "$tp/files/tempinfo" || { echo "tempinfo 语法错误"; exit 1; }
-[ -f "$tp/files/m28c.uc" ] || { echo "缺少 rpcd ucode 对象"; exit 1; }
+# 用 rpcd shell 插件，不能用 ucode 插件：ucode 插件依赖 rpcd-mod-ucode / ucode-mod-fs，
+# 这两个包在部分 feed 组合里缺失会让整个包被 Kconfig 丢弃。
+[ -x "$tp/files/rpcd-m28c" ] || { echo "缺少 rpcd shell 插件或不可执行"; exit 1; }
+sh -n "$tp/files/rpcd-m28c" || { echo "rpcd shell 插件语法错误"; exit 1; }
+[ ! -e "$tp/files/m28c.uc" ] || { echo "不应再有 ucode 对象（已改用 shell 插件）"; exit 1; }
+grep -q 'usr/libexec/rpcd/m28c' "$tp/Makefile" || { echo "Makefile 未安装 rpcd shell 插件"; exit 1; }
+if grep -E '^[[:space:]]*DEPENDS:=' "$tp/Makefile" | grep -q 'rpcd-mod-ucode\|ucode-mod-fs'; then
+  echo "Makefile 仍依赖 ucode 相关包，会导致包被 Kconfig 丢弃"; exit 1
+fi
 [ -f "$tp/files/acl.json" ] || { echo "缺少 ACL"; exit 1; }
 [ -f "$tp/files/11_temperature.js" ] || { echo "缺少状态页 include"; exit 1; }
 grep -q "object: 'm28c'" "$tp/files/11_temperature.js" || { echo "状态页未使用 m28c 对象"; exit 1; }
-grep -q 'm28c: {' "$tp/files/m28c.uc" || { echo "ucode 对象名未适配 M28C"; exit 1; }
 grep -q '"m28c": \[ "tempinfo" \]' "$tp/files/acl.json" || { echo "ACL 未适配 m28c 对象"; exit 1; }
 python3 -c 'import json,sys;json.load(open(sys.argv[1]))' "$tp/files/acl.json" || { echo "ACL JSON 非法"; exit 1; }
 
@@ -58,7 +65,7 @@ fi
 
 # ---- 包清单 ----
 for p in fancontrol luci-app-fancontrol luci-app-m28c-temp kmod-hwmon-pwmfan \
-         luci-lua-runtime rpcd-mod-ucode ucode-mod-fs; do
+         luci-lua-runtime; do
   grep -qx "$p" "$PKGS" || { echo "packages.txt 缺少 $p"; exit 1; }
 done
 
@@ -91,5 +98,33 @@ echo "mt76" > "$tmp/t3/hwmon/hwmon1/name"
 echo "60000" > "$tmp/t3/hwmon/hwmon1/temp1_input"
 out="$(TEMPINFO_THERMAL_PATH="$tmp/t3/thermal" TEMPINFO_HWMON_PATH="$tmp/t3/hwmon" sh "$TI")"
 [ "$out" = "CPU: 38.7°C, WiFi: 60.0°C" ] || { echo "场景3失败: $out"; exit 1; }
+
+# ---- rpcd shell 插件协议：list 出方法表，call 返回合法 JSON ----
+RPCD_PLUGIN="$tp/files/rpcd-m28c"
+list_out="$(sh "$RPCD_PLUGIN" list)"
+[ "$list_out" = '{ "tempinfo": {} }' ] || { echo "rpcd list 输出异常: $list_out"; exit 1; }
+printf '%s' "$list_out" | python3 -c 'import json,sys; json.load(sys.stdin)' \
+  || { echo "rpcd list 输出不是合法 JSON"; exit 1; }
+
+# 用假的 tempinfo 避免依赖 /sbin
+fake_ti="$tmp/fake-tempinfo"
+printf '#!/bin/sh\nprintf "CPU: 45.2\\xc2\\xb0C"\n' > "$fake_ti"
+chmod +x "$fake_ti"
+# 注意：带参数的 JSON 走 stdin，插件必须读掉它才能正常返回
+call_out="$(printf '{}' | TEMPINFO_BIN="$fake_ti" sh "$RPCD_PLUGIN" call tempinfo)"
+expect_out='{ "tempinfo": "CPU: 45.2°C" }'
+[ "$call_out" = "$expect_out" ] || { echo "rpcd call 输出异常: $call_out"; exit 1; }
+printf '%s' "$call_out" | python3 -c 'import json,sys; json.load(sys.stdin)' \
+  || { echo "rpcd call 输出不是合法 JSON"; exit 1; }
+
+# 空 stdin 也不能卡住（rpcd 在无参数时可能不写内容就关闭管道）
+call_out2="$(printf '' | TEMPINFO_BIN="$fake_ti" sh "$RPCD_PLUGIN" call tempinfo)" \
+  || { echo "rpcd call 在空 stdin 下失败"; exit 1; }
+[ "$call_out2" = "$expect_out" ] || { echo "空 stdin 输出异常: $call_out2"; exit 1; }
+
+# tempinfo 读不到数据时应回退 '?'，而不是输出空串
+printf '#!/bin/sh\nexit 0\n' > "$fake_ti"
+call_out3="$(printf '{}' | TEMPINFO_BIN="$fake_ti" sh "$RPCD_PLUGIN" call tempinfo)"
+[ "$call_out3" = '{ "tempinfo": "?" }' ] || { echo "空温度回退异常: $call_out3"; exit 1; }
 
 echo "OK: M28C 温度显示 / 风扇控制移植自检通过"

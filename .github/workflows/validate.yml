@@ -71,6 +71,10 @@ jobs:
         run: |
           bash tests/test-qmodem-selection.sh
 
+      - name: 本地软件包定义名自洽校验
+        run: |
+          bash tests/test-local-packages.sh
+
       - name: 温度显示 / 风扇控制移植校验
         run: |
           bash tests/test-temp-fan.sh

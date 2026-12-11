@@ -73,7 +73,7 @@
 | `local-packages/aic8800/` | **新增**：AIC8800 SDIO Wi-Fi 驱动（上游没有），含 9 个补丁（第 9 个用于放宽 -Werror） |
 | `local-packages/fancontrol/` | 从 87-7.3 移植：aarch64 预编译 PWM 风扇守护进程 + 路径自适应 |
 | `local-packages/luci-app-fancontrol/` | 从 87-7.3 移植：LuCI 风扇控制中心（Lua） |
-| `local-packages/luci-app-m28c-temp/` | 从 87-7.3 的 `luci-app-m87x-temp` 改名适配：状态页温度显示（rpcd ucode 对象 `m28c`） |
+| `local-packages/luci-app-m28c-temp/` | 从 87-7.3 的 `luci-app-m87x-temp` 改名适配：状态页温度显示（rpcd **shell** 插件，ubus 对象 `m28c`；不依赖 ucode） |
 | `local-packages/mt5700webui-openwrt-server-main/` | 旧 AT WebUI，带 `.disabled`，默认不编译 |
 
 ## 补丁
@@ -90,7 +90,8 @@
 | --- | --- |
 | `tests/test-board-support.sh` | **新增**：在假 OpenWrt 树上验证板级注入、插入位置、幂等、版本回退 / 版本专用覆盖、DTS 标签预检 |
 | `tests/test-usr-bin.sh` | `/usr/bin` overlay 行为 |
-| `tests/test-temp-fan.sh` | 从 87-7.3 移植的温度/风扇插件自检（含 tempinfo 模拟 sysfs 测试） |
+| `tests/test-temp-fan.sh` | 从 87-7.3 移植的温度/风扇插件自检（含 tempinfo 模拟 sysfs 与 rpcd shell 插件协议测试） |
+| `tests/test-local-packages.sh` | `local-packages/` 各 Makefile 的 PKG_NAME / define Package / BuildPackage 名自洽校验（拦改名漏改） |
 | `tests/test-apk-version.sh` | apk 版本号改写自检（make 展开验证 -rc 与正式版） |
 | `tests/test-bbrv3.sh` | 7.4 BBRv3 补丁存在性与自动选中校验 |
 | `tests/test-qmodem-selection.sh` | QModem 选型、旧版 QModem 界面禁用、依赖不误伤 |

@@ -1,0 +1,31 @@
+#!/bin/sh
+# rpcd shell 插件：ubus 对象 m28c
+#
+# 提供 tempinfo 方法给 LuCI 状态页使用，数据来自 /sbin/tempinfo。
+# 用 shell 插件而不是 ucode 插件：ucode 插件需要 rpcd-mod-ucode + ucode-mod-fs，
+# 这两个包在不同 feed 组合里不一定存在，缺一个就会让本包被 Kconfig 丢弃。
+# shell 插件只依赖 rpcd 本身（base system 必备）。
+#
+# 协议：`m28c list` 打印方法表；`m28c call <method>` 从 stdin 读参数 JSON，
+# 向 stdout 打印结果 JSON（会被 rpcd 包成方法的返回对象）。
+
+case "$1" in
+	list)
+		echo '{ "tempinfo": {} }'
+		;;
+	call)
+		# 参数 JSON 为单行，读掉它避免 rpcd 写管道时 EPIPE
+		IFS= read -r args || :
+
+		case "$2" in
+			tempinfo)
+				# 正常运行时走 /sbin/tempinfo；TEMPINFO_BIN 仅供离线自检覆盖
+				out="$("${TEMPINFO_BIN:-/sbin/tempinfo}" 2>/dev/null)"
+				[ -n "$out" ] || out='?'
+				# 转义反斜杠与双引号，保证输出始终是合法 JSON
+				out="$(printf '%s' "$out" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g')"
+				printf '{ "tempinfo": "%s" }\n' "$out"
+				;;
+		esac
+		;;
+esac
