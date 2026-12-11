@@ -4,6 +4,7 @@
 import importlib.util
 import json
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -301,6 +302,44 @@ class RetryTests(unittest.TestCase):
             lock = release.resolve_lock(fixture())
         self.assertEqual(lock["sha256"], SHA)
         self.assertEqual(len(attempts), 2)
+
+
+class FallbackTests(unittest.TestCase):
+    """CI 到 kernel.org 的网络不可用时，应沿用已锁定版本而不是让构建失败。"""
+
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp(prefix="kernel-lock-"))
+        self.addCleanup(lambda: shutil.rmtree(self.root, ignore_errors=True))
+        self.releases = self.root / "releases.json"
+        # 解析到 rc5，但已有锁是 rc4 —— 版本不匹配，必须走网络取哈希
+        self.releases.write_text(fixture(mainline="7.4-rc5"), encoding="utf-8")
+        self.reuse = self.root / "lock.json"
+        self.reuse.write_text(json.dumps(lock_for()), encoding="utf-8")
+        self.output = self.root / "out.json"
+
+    def test_fallback_keeps_existing_lock(self):
+        with patch.object(release, "stream_sha256",
+                          side_effect=release.TransientFetchError("empty")), \
+             patch.object(release.time, "sleep"):
+            code = release.main([
+                "resolve", "--releases-file", str(self.releases),
+                "--reuse", str(self.reuse), "--output", str(self.output),
+                "--fallback-to-reuse",
+            ])
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(self.output.read_text(encoding="utf-8")), lock_for())
+
+    def test_without_fallback_fails(self):
+        with patch.object(release, "stream_sha256",
+                          side_effect=release.TransientFetchError("empty")), \
+             patch.object(release.time, "sleep"):
+            with self.assertRaises(SystemExit) as caught:
+                release.main([
+                    "resolve", "--releases-file", str(self.releases),
+                    "--reuse", str(self.reuse), "--output", str(self.output),
+                ])
+        self.assertEqual(caught.exception.code, 1)
+        self.assertFalse(self.output.exists())
 
 
 if __name__ == "__main__":

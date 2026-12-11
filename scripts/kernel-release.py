@@ -82,7 +82,7 @@ def signed_sums_url(version):
     return canonical_source(version).rsplit("/", 1)[0] + "/sha256sums.asc"
 
 
-class TransientFetchError(Exception):
+class TransientFetchError(ValueError):
     """A reply worth retrying: the host answered but the body was empty.
 
     git.kernel.org occasionally returns an empty 200 for an -rc tarball while a
@@ -343,6 +343,9 @@ def main(argv=None):
     resolve.add_argument("--checksums-file", type=Path, help="Offline official checksum fixture")
     resolve.add_argument("--sha256", help="Explicit SHA256 for the locked tarball")
     resolve.add_argument("--reuse", type=Path, help="Existing lock whose hash may be reused")
+    resolve.add_argument("--fallback-to-reuse", action="store_true",
+                         help="Keep the existing lock if the official host is unreachable "
+                              "instead of failing the build")
     resolve.add_argument("--no-download", action="store_true",
                          help="Refuse to download the tarball for a digest")
     apply = commands.add_parser("apply", help="Apply a lock to an already prepared kernel port")
@@ -358,8 +361,17 @@ def main(argv=None):
             reuse = None
             if args.reuse is not None and args.reuse.is_file():
                 reuse = read_json(args.reuse.read_text(encoding="utf-8"), "lock")
-            lock = resolve_lock(releases, checksums, args.series, sha256=args.sha256,
-                                reuse=reuse, allow_download=not args.no_download)
+            try:
+                lock = resolve_lock(releases, checksums, args.series, sha256=args.sha256,
+                                    reuse=reuse, allow_download=not args.no_download)
+            except (TransientFetchError, OSError) as error:
+                if not args.fallback_to_reuse or not reuse:
+                    raise
+                if any(key not in reuse for key in ("version", "series", "sha256", "source")):
+                    raise ValueError("Existing lock is incomplete; cannot fall back") from error
+                print("kernel-release: {}; keeping locked Linux {} ({})".format(
+                    error, reuse["version"], reuse["source"]), file=sys.stderr)
+                lock = reuse
             atomic_write(args.output, json.dumps(lock, indent=2) + "\n")
             print("Locked Linux {} ({})".format(lock["version"], lock["source"]))
         else:

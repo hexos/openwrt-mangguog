@@ -206,7 +206,8 @@ jobs:
         run: |
           python3 scripts/kernel-release.py resolve \
             --output kernel-mainline.json \
-            --reuse kernel-mainline.json
+            --reuse kernel-mainline.json \
+            --fallback-to-reuse
 
       - name: 准备 OpenWrt mainline 内核移植集
         run: python3 scripts/prepare-kernel-port.py "$OPENWRT_DIR" --lock kernel-mainline.json
