@@ -82,7 +82,3 @@ jobs:
       - name: BBRv3 补丁集校验
         run: |
           bash tests/test-bbrv3.sh
-
-      - name: SmartDNS 预编译包 latest 与分页更新校验
-        run: |
-          bash tests/test-smartdns-prebuilt-update.sh

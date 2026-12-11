@@ -7,8 +7,6 @@
 # - LuCI 翻译：上游 luci.mk 里的 luci-i18n-* 包是 HIDDEN（无菜单项），
 #   .config 里直接写 =y 会被 make defconfig 覆盖；必须用语言总开关
 #   CONFIG_LUCI_LANG_zh_Hans=y 打开，翻译包才会按 DEFAULT 自动选中。
-# - 去掉 luci-app-cpufreq / luci-i18n-cpufreq-zh-cn：上游没有它依赖的 cpufreq
-#   用户态包，也没有对应目标支持；需要时自行加 feed。
 # - kmod-aic8800-sdio 由仓库内置的 local-packages/aic8800 提供（上游没有该驱动）。
 # - 构建后工作流会检查“必需包”是否真的被 Kconfig 选中，缺失会直接报错。
 # ============================================================
@@ -160,9 +158,7 @@ luci-i18n-momo-zh-cn
 -luci-app-at-webserver
 -luci-i18n-at-webserver-zh-cn
 
-# SmartDNS
--smartdns
--luci-app-smartdns
+# SmartDNS：已彻底移除（.ipk 预编译包与 apk 打包不兼容）；DNS 由 MosDNS 负责
 
 # MosDNS
 mosdns

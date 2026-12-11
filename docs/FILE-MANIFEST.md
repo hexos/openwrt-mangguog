@@ -11,7 +11,7 @@
 | --- | --- |
 | `.github/workflows/build-openwrt.yml` | 主构建流程（`workflow_dispatch` + `workflow_call`），从 `openwrt/openwrt` 拉源码 |
 | `.github/workflows/build-openwrt-with-private-config.yml` | 私人配置仓库入口，仅转发参数到主流程 |
-| `.github/workflows/validate.yml` | `bash -n`、`shellcheck -x`、板级支持 / overlay / QModem / SmartDNS 回归测试 |
+| `.github/workflows/validate.yml` | `bash -n`、`shellcheck -x`、板级支持 / overlay / QModem / 温度风扇 / apk 版本号 / BBRv3 回归测试 |
 | `.github/workflows/track-main.yml` | **新增**：每周跟踪 openwrt main 内核/板级漂移（最小配置 prepare 内核 + DTS 标签预检 + U-Boot 编译） |
 
 ## 板级支持（新增）
@@ -36,7 +36,7 @@
 | `scripts/apply-board-support.sh` | **新增**：按 `KERNEL_PATCHVER` 选择 DTS 集（专用副本优先，否则 `kernel/base`），注入内核 DTS、设备定义、U-Boot 变体，并做幂等与位置自检 |
 | `scripts/check-dts-labels.sh` | **新增**：`make target/linux/prepare` 之后校验 DTS 引用的 `&label` 是否都在当前内核树中（解析 include 闭包），缺失即失败并给出清单 |
 | `scripts/add-feeds.sh` | 合并 `feeds/*.feeds` 到 `feeds.conf.default`（按名称/URL 去重） |
-| `scripts/prepare-packages.sh` | 删除冲突官方包、克隆 `package-sources.conf` 源码、更新 smartdns-prebuilt、复制 `local-packages/` |
+| `scripts/prepare-packages.sh` | 删除冲突官方包、克隆 `package-sources.conf` 源码、复制 `local-packages/` |
 | `scripts/apply-compile-optimizations.sh` | `-Os`→`-O2`、`-mcpu=generic`→`-march=armv8-a` |
 | `scripts/stage-bbrv3-patches.sh` | 按 `KERNEL_PATCHVER` 把 BBRv3 补丁放进 generic backport 目录；缺对应版本时告警回退 BBR v1（`BBRV3_STRICT=1` 强制失败） |
 | `scripts/stage-kernel-patches.sh` | generic hack 补丁入树、rockchip 目标补丁 `patch -p1`；缺对应内核版本的目录时告警跳过 |
@@ -45,7 +45,6 @@
 | `scripts/stage-overlay.sh` | 落地 `files/` 与 `/usr/bin` 二进制/压缩包 |
 | `scripts/overlay-bin-common.sh` | 二进制识别、评分、解压的公共实现 |
 | `scripts/fetch-custom-config.sh` | 拉取私人配置仓库并补充缺失文件 |
-| `scripts/update-smartdns-prebuilt.sh` | 跟随 PikuZheng/smartdns release 更新预编译包 |
 | `scripts/generate-config.sh` | 由 `target.config` + `packages.txt` + extras 生成 `.config` |
 | `scripts/common.sh` | 通用日志与断言 |
 | `scripts/kernel-release.py` | 解析 kernel.org `mainline`（含 -rc）并生成/校验 `kernel-mainline.json`；`apply` 把版本与源码 SHA256 写入 OpenWrt 内核树 |
@@ -75,7 +74,6 @@
 | `local-packages/fancontrol/` | 从 87-7.3 移植：aarch64 预编译 PWM 风扇守护进程 + 路径自适应 |
 | `local-packages/luci-app-fancontrol/` | 从 87-7.3 移植：LuCI 风扇控制中心（Lua） |
 | `local-packages/luci-app-m28c-temp/` | 从 87-7.3 的 `luci-app-m87x-temp` 改名适配：状态页温度显示（rpcd ucode 对象 `m28c`） |
-| `local-packages/smartdns-prebuilt/` | SmartDNS 预编译包 Makefile |
 | `local-packages/mt5700webui-openwrt-server-main/` | 旧 AT WebUI，带 `.disabled`，默认不编译 |
 
 ## 补丁
@@ -96,7 +94,6 @@
 | `tests/test-apk-version.sh` | apk 版本号改写自检（make 展开验证 -rc 与正式版） |
 | `tests/test-bbrv3.sh` | 7.4 BBRv3 补丁存在性与自动选中校验 |
 | `tests/test-qmodem-selection.sh` | QModem 选型、旧版 QModem 界面禁用、依赖不误伤 |
-| `tests/test-smartdns-prebuilt-update.sh` | smartdns-prebuilt 更新逻辑 |
 
 ## 文档
 

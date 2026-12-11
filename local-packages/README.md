@@ -24,7 +24,6 @@ local-packages/
 | 目录 | 说明 |
 | --- | --- |
 | `aic8800/` | AIC8800 SDIO Wi-Fi 驱动（`kmod-aic8800-sdio` + 固件包）。**上游 openwrt/openwrt 没有这个包**，从 ImmortalWrt `package/kernel/aic8800` 移植而来，Makefile 与 `patches/` 基本保留原始内容；额外加了一个 `090-build-relax-werror.patch`，用于在上游内核开启 `-Werror` 时放宽厂商驱动的告警。 |
-| `smartdns-prebuilt/` | SmartDNS 预编译包，`scripts/update-smartdns-prebuilt.sh` 会跟随上游 release 更新版本与哈希。 |
 | `mt5700webui-openwrt-server-main/` | 旧版 MT5700 AT WebServer / WebUI，带 `.disabled`，默认不编译。 |
 
 关闭 Wi-Fi 驱动：在工作流 `extra_packages` 里填 `-kmod-aic8800-sdio`，或从 `profiles/m28c/packages.txt` 删掉该行。

@@ -140,8 +140,9 @@ kbuild 的 `syncconfig` 遇到无值的新符号就直接失败（CI 无法交�
 修法与判据：
 
 1. 复现 CI 的真实上下文：`generic/config-7.4` + `rockchip/armv8/config-7.4` +
-   `profiles/m28c/target.config` 里的 `CONFIG_KERNEL_*` 覆盖项（`DEBUG_INFO`、`DEBUG_INFO_BTF`、
-   `BPF_EVENTS`、`CGROUPS`、`CGROUP_BPF`、`XDP_SOCKETS`）。
+   `profiles/m28c/target.config` 里的 `CONFIG_KERNEL_*` 覆盖项（`DEBUG_INFO_REDUCED` 关闭，
+   `DEBUG_INFO`、`DEBUG_INFO_BTF`、`DEBUG_INFO_BTF_MODULES`、`BPF_EVENTS`、`CGROUPS`、
+   `CGROUP_BPF`、`XDP_SOCKETS` 开启）。
 2. `make ARCH=arm64 olddefconfig` 求出该上下文下的完整解，再把结果**折回**两份 config
    （保留原种子里的显式 `# CONFIG_x is not set` 行，新符号按解出来的值补上）。
 3. 判据：`make ARCH=arm64 syncconfig` 在同样上下文下 **rc=0 且输出里没有 `(NEW)`**。

@@ -517,8 +517,6 @@ jobs:
             at-webserver
             luci-app-at-webserver
             luci-i18n-at-webserver-zh-cn
-            smartdns
-            luci-app-smartdns
             luci-app-ddns
             luci-proto-qmi
             luci-proto-mbim

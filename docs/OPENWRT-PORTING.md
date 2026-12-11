@@ -211,10 +211,8 @@ cp board/m28c/kernel/base/dts/* board/m28c/kernel/<新版本>/dts/
 | 原配置 | 问题 | 处理 |
 | --- | --- | --- |
 | `CONFIG_LUCI_LANG_zh_Hans=y` | 上游 luci.mk 里 i18n 包 `HIDDEN:=1` + `DEFAULT:=LUCI_LANG_zh_Hans||(ALL&&m)`，直接选包无效 | **保留**该总开关（首次构建实测：删掉后 `luci-i18n-base-zh-cn` 被 defconfig 丢弃） |
-| `luci-app-cpufreq` + `luci-i18n-cpufreq-zh-cn` | 上游没有它依赖的 `cpufreq` 用户态包 | 从 `packages.txt` 移除，需要时自行加 feed |
 | `luci-theme-argon` / `luci-app-argon-config` | 上游 luci feed 不带 argon | 在 `feeds/package-sources.conf` 加 `jerrykuku/luci-theme-argon`、`jerrykuku/luci-app-argon-config` |
 | `kmod-aic8800-sdio` + 固件 | 上游没有 `package/kernel/aic8800` | 仓库内置 `local-packages/aic8800`（Makefile + 8 个补丁，来源 ImmortalWrt） |
-| `smartdns` 预编译 | 上游 `feeds/packages/net/smartdns` 会被替换 | `packages-to-remove.conf` 已按 PKG_NAME 清理，`prepare-packages.sh` 会自动搜索删除 |
 | `kmod-nft-tproxy`、`kmod-nft-socket`、`kmod-dummy`、`kmod-inet-diag` 等 | 曾担心是 ImmortalWrt 专有 | 已确认上游 `package/kernel/linux/modules/*.mk` 都有定义，无需改动 |
 
 `prepare-packages.sh` 会把 `local-packages/*` 复制成 `package/local/<name>`，所以 aic8800 不需要额外脚本。
@@ -227,7 +225,7 @@ cp board/m28c/kernel/base/dts/* board/m28c/kernel/<新版本>/dts/
 2. **必需包**（缺失即失败）：`luci`、`luci-base`、`luci-i18n-base-zh-cn`、`qmodem`、`qmodem-smsd`、
    `luci-app-qmodem-next`、`kmod-aic8800-sdio`、`kmod-nft-tproxy`、`kmod-tcp-bbr`。
 3. **可选包**（仅 warning）：主题、mosdns、v2ray-geodata、ddns-scripts、bpftool 等。
-4. **禁用包**（出现即失败）：旧版 `luci-app-qmodem`（与 next 互斥）、`qmodem_monitor`、旧 at-webserver、smartdns、luci-app-ddns、luci-proto-qmi/mbim。
+4. **禁用包**（出现即失败）：旧版 `luci-app-qmodem`（与 next 互斥）、`qmodem_monitor`、旧 at-webserver、luci-app-ddns、luci-proto-qmi/mbim。
    注意 `ubus-at-daemon`/`tom_modem`/`sms-tool_q`/`modem_scan`/`sms-forwarder-next` 是 QModem 的硬依赖，不能再禁用。
 
 ---
