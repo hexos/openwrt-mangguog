@@ -21,7 +21,8 @@ trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/target/linux/rockchip" "$tmp/target/linux/generic/backport-7.4"
 printf 'KERNEL_PATCHVER:=7.4\n' > "$tmp/target/linux/rockchip/Makefile"
 
-PROJECT_DIR="$PROJECT_DIR" bash "$PROJECT_DIR/scripts/stage-bbrv3-patches.sh" "$tmp" >/dev/null
+stage_script="$PROJECT_DIR/scripts/stage-bbrv3-patches.sh"
+PROJECT_DIR="$PROJECT_DIR" bash "$stage_script" "$tmp" >/dev/null
 [ -f "$tmp/target/linux/generic/backport-7.4/bbr3-7.4.patch" ] \
   || { echo "stage 脚本未把 7.4 补丁放入 backport-7.4"; exit 1; }
 [ ! -f "$tmp/.bbrv3-skipped" ] || { echo "7.4 补丁存在但仍标记跳过"; exit 1; }
