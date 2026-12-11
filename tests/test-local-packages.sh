@@ -54,9 +54,9 @@ while IFS= read -r mk; do
   # 2) 每个 BuildPackage 名都要有 Package/<name> 定义与 install 段
   while IFS= read -r name; do
     [ -n "$name" ] || continue
-    grep -q "^[[:space:]]*define[[:space:]]\+Package/$name[[:space:]]*$" "$mk" \
+    grep -q "^[[:space:]]*define[[:space:]]\+Package/${name}[[:space:]]*$" "$mk" \
       || report "$rel: BuildPackage,$name 缺少 define Package/$name"
-    grep -q "^[[:space:]]*define[[:space:]]\+Package/$name/install" "$mk" \
+    grep -q "^[[:space:]]*define[[:space:]]\+Package/${name}/install" "$mk" \
       || report "$rel: BuildPackage,$name 缺少 define Package/$name/install"
   done <<<"$build_names"
 
