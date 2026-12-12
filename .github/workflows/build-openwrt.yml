@@ -206,13 +206,21 @@ jobs:
         run: |
           python3 scripts/kernel-release.py resolve \
             --output kernel-mainline.json \
-            --reuse kernel-mainline.json
+            --reuse kernel-mainline.json \
+            --fallback-to-reuse
 
       - name: 准备 OpenWrt mainline 内核移植集
         run: python3 scripts/prepare-kernel-port.py "$OPENWRT_DIR" --lock kernel-mainline.json
 
       - name: 应用已校验的 mainline 版本和源码哈希
         run: bash scripts/sync-kernel-lock.sh "$OPENWRT_DIR"
+
+      - name: 修正 -rc 内核版本号以使用 apk 打包
+        run: |
+          set -eu
+          # apk 不接受 7.4_rc5.1.0-r5 这类版本号（suffix 后不能再出现 .数字）。
+          # 在编译前把 -rc 场景改写为 7.4_rc5_1_0-r5，正式版内核保持原样。
+          APK_VERSION_STRICT=1 bash scripts/patch-apk-kernel-version.sh "$OPENWRT_DIR"
 
       - name: 打印 OpenWrt 内核信息
         run: |
@@ -442,6 +450,9 @@ jobs:
             kmod-aic8800-sdio
             kmod-nft-tproxy
             kmod-tcp-bbr
+            fancontrol
+            luci-app-fancontrol
+            luci-app-m28c-temp
           "
           missing=""
           for package in $required_packages; do
@@ -507,8 +518,6 @@ jobs:
             at-webserver
             luci-app-at-webserver
             luci-i18n-at-webserver-zh-cn
-            smartdns
-            luci-app-smartdns
             luci-app-ddns
             luci-proto-qmi
             luci-proto-mbim

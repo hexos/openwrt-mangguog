@@ -4,6 +4,7 @@
 import importlib.util
 import json
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -241,6 +242,104 @@ class ApplyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Empty kernel port config"):
             release.apply_lock(self.root, lock_for())
         self.assertEqual(before, self.snapshot())
+
+
+class RetryTests(unittest.TestCase):
+    """kernel.org 偶发空响应/网络抖动时，解析应重试而不是让整次构建失败。"""
+
+    def test_empty_body_is_retried_then_succeeds(self):
+        attempts = []
+
+        def flaky():
+            attempts.append(1)
+            if len(attempts) < 3:
+                raise release.TransientFetchError("empty body")
+            return SHA
+
+        with patch.object(release.time, "sleep") as slept:
+            result = release.with_retry(flaky, "test")
+        self.assertEqual(result, SHA)
+        self.assertEqual(len(attempts), 3)
+        self.assertEqual(slept.call_count, 2)
+
+    def test_transport_error_retries_then_propagates(self):
+        attempts = []
+
+        def always_fails():
+            attempts.append(1)
+            raise OSError("connection reset")
+
+        with patch.object(release.time, "sleep") as slept:
+            with self.assertRaisesRegex(OSError, "connection reset"):
+                release.with_retry(always_fails, "test")
+        self.assertEqual(len(attempts), release.RETRY_ATTEMPTS)
+        self.assertEqual(slept.call_count, release.RETRY_ATTEMPTS - 1)
+
+    def test_value_error_is_never_retried(self):
+        attempts = []
+
+        def programming_error():
+            attempts.append(1)
+            raise ValueError("non-official redirect")
+
+        with patch.object(release.time, "sleep") as slept:
+            with self.assertRaises(ValueError):
+                release.with_retry(programming_error, "test")
+        self.assertEqual(len(attempts), 1)
+        slept.assert_not_called()
+
+    def test_rc_resolve_retries_empty_tarball(self):
+        attempts = []
+
+        def flaky(url):
+            attempts.append(url)
+            if len(attempts) < 2:
+                raise release.TransientFetchError("empty body")
+            return SHA
+
+        with patch.object(release, "stream_sha256", side_effect=flaky), \
+             patch.object(release.time, "sleep"):
+            lock = release.resolve_lock(fixture())
+        self.assertEqual(lock["sha256"], SHA)
+        self.assertEqual(len(attempts), 2)
+
+
+class FallbackTests(unittest.TestCase):
+    """CI 到 kernel.org 的网络不可用时，应沿用已锁定版本而不是让构建失败。"""
+
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp(prefix="kernel-lock-"))
+        self.addCleanup(lambda: shutil.rmtree(self.root, ignore_errors=True))
+        self.releases = self.root / "releases.json"
+        # 解析到 rc5，但已有锁是 rc4 —— 版本不匹配，必须走网络取哈希
+        self.releases.write_text(fixture(mainline="7.4-rc5"), encoding="utf-8")
+        self.reuse = self.root / "lock.json"
+        self.reuse.write_text(json.dumps(lock_for()), encoding="utf-8")
+        self.output = self.root / "out.json"
+
+    def test_fallback_keeps_existing_lock(self):
+        with patch.object(release, "stream_sha256",
+                          side_effect=release.TransientFetchError("empty")), \
+             patch.object(release.time, "sleep"):
+            code = release.main([
+                "resolve", "--releases-file", str(self.releases),
+                "--reuse", str(self.reuse), "--output", str(self.output),
+                "--fallback-to-reuse",
+            ])
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(self.output.read_text(encoding="utf-8")), lock_for())
+
+    def test_without_fallback_fails(self):
+        with patch.object(release, "stream_sha256",
+                          side_effect=release.TransientFetchError("empty")), \
+             patch.object(release.time, "sleep"):
+            with self.assertRaises(SystemExit) as caught:
+                release.main([
+                    "resolve", "--releases-file", str(self.releases),
+                    "--reuse", str(self.reuse), "--output", str(self.output),
+                ])
+        self.assertEqual(caught.exception.code, 1)
+        self.assertFalse(self.output.exists())
 
 
 if __name__ == "__main__":

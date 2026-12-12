@@ -17,7 +17,11 @@ enable_bbrv3=true
 ```text
 patches/kernel/bbrv3/kernel-6.12/bbr3/
 patches/kernel/bbrv3/kernel-6.18/bbr3/
+patches/kernel/bbrv3/kernel-7.4/bbr3/
 ```
+
+7.4 补丁由 87-7.3 仓库的 7.3 BBRv3 补丁重基线而来，已按 mainline 7.4-rc5 源码逐 hunk 复核，
+并用 `git apply --check` 验证零 fuzz 应用。
 
 如果 openwrt main 切换到了本仓库尚未提供补丁的内核版本，脚本**不会让构建失败**，而是：
 

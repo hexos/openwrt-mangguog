@@ -23,7 +23,7 @@
 ### 最近一次成功构建
 
 - 运行记录：[46412588768](https://github.com/hexos/openwrt-mangguog/actions/runs/46412588768)
-- 内核：**Linux 7.4-rc5**（kernel.org mainline，含 -rc），包管理器：opkg（`.ipk`）
+- 内核：**Linux 7.4-rc5**（kernel.org mainline，含 -rc），包管理器：apk（`.apk`）
 - 产物工件：`openwrt-2-m28c-ce51f2ff0f34914f9c8d0fee7ef3bf6d2d292d20（53 MB）`
 - 固件文件：`openwrt-rockchip-armv8-widora_mangopi-m28c-squashfs-sysupgrade.img.gz`（47.8 MB），SHA256 `7819f6dc80bc19329b8fc702a66bdb8ca8a1a6ab2bcdaa8706e8994caefec51a`
 
@@ -38,7 +38,6 @@
 | LuCI 中文 | `CONFIG_LUCI_LANG_zh_Hans=y` | 同样保留该总开关（上游也是 HIDDEN 翻译包机制） |
 | Wi-Fi 驱动 | 上游 `package/kernel/aic8800` | 仓库内置 `local-packages/aic8800` |
 | argon 主题 | ImmortalWrt luci feed 自带 | 用 `jerrykuku` 源码包（`feeds/package-sources.conf`） |
-| cpufreq 界面 | ImmortalWrt 的 `luci-app-cpufreq` | 上游无此包，默认不含（可自行加 feed） |
 | 配置校验 | 硬校验语言开关 | 硬校验**必需包**是否被 Kconfig 选中，缺失立刻失败 |
 | 内核版本 | master=6.18 | **自动跟随 kernel.org mainline（含 -rc）**，板级 DTS 按版本选择 |
 
@@ -113,7 +112,9 @@ feeds/
   packages-to-remove.conf               # 与第三方冲突、要删掉的官方包
 local-packages/
   aic8800/                              # AIC8800 Wi-Fi 驱动（上游没有）
-  smartdns-prebuilt/                    # SmartDNS 预编译包
+  fancontrol/                           # PWM 风扇守护进程（87-7.3 移植）
+  luci-app-fancontrol/                  # 风扇控制 LuCI 界面
+  luci-app-m28c-temp/                   # 温度显示 LuCI 状态页
   mt5700webui-.../                      # 旧 AT WebUI（.disabled，默认不编）
 patches/kernel/
   generic/                              # generic hack 补丁（USB serial MT5700）
@@ -135,9 +136,9 @@ docs/                                   # 移植说明、维护、历史改进�
 2. `git init` + `git fetch --depth=1` 上游 OpenWrt，检出对应提交
 3. 解析 kernel.org 最新 mainline → 装对应 `kernel-ports/<series>` 移植集 → 写入 `LINUX_VERSION` 与源码 SHA256 → 打印内核信息
 4. 恢复 `dl/` 与 ccache 缓存
-5. `scripts/add-feeds.sh` 合并 feeds → `feeds update/install -a` → `scripts/prepare-packages.sh`（第三方源码、aic8800、smartdns-prebuilt、local-packages）→ 编译优化
+5. `scripts/add-feeds.sh` 合并 feeds → `feeds update/install -a` → `scripts/prepare-packages.sh`（第三方源码、aic8800、fancontrol/temp、local-packages）→ 编译优化
 6. **`scripts/apply-board-support.sh` 注入 M28C 板级支持**（按内核版本选 DTS）
-7. 注入内核补丁（BBRv3 + generic hack + rockchip 目标补丁）→ 计算 BBRv3 实际生效状态
+7. 修正 `-rc` 内核版本号以适配 apk 打包 → 注入内核补丁（BBRv3 + generic hack + rockchip 目标补丁）→ 计算 BBRv3 实际生效状态
 8. 打印/记录 BBR 版本
 9. 放置 overlay（本地 `files/` 优先，其次私人配置仓库）
 10. 生成 `.config` → `make defconfig` → **配置审计**（设备符号 / 必需包 / 禁用包）
@@ -179,7 +180,7 @@ scripts/check-dts-labels.sh "$OPENWRT_DIR"   # 需先 make target/linux/prepare
 要在它之前；如果只想做板级自检，直接 `bash tests/test-board-support.sh`（几秒钟，不需要源码）。
 
 回归测试：`bash tests/test-board-support.sh`、`bash tests/test-usr-bin.sh`、`bash tests/test-qmodem-selection.sh`、
-`bash tests/test-smartdns-prebuilt-update.sh`，以及内核跟踪相关的 `python3 tests/test-kernel-release.py`、
+`bash tests/test-temp-fan.sh`、`bash tests/test-apk-version.sh`、`bash tests/test-bbrv3.sh`，以及内核跟踪相关的 `python3 tests/test-kernel-release.py`、
 `python3 tests/test-prepare-kernel-port.py`。
 
 ---
@@ -190,13 +191,13 @@ scripts/check-dts-labels.sh "$OPENWRT_DIR"   # 需先 make target/linux/prepare
 
 - **kernel-ports/7.4 已通过 OpenWrt 集成验证**（内核编译 + dtbs_check），但 `hardware_boot: false`：
   固件能编出来，能否在真机点亮仍需你实机烧写一次。
-- `luci-app-cpufreq` / `luci-i18n-cpufreq-zh-cn`：上游缺少它依赖的 `cpufreq` 用户态包，默认移除。需要时自己加 feed 并加回 `packages.txt`。
 - `CONFIG_LUCI_LANG_zh_Hans`：上游 luci.mk 也有这个 tristate 总开关；翻译包是 HIDDEN 的，只能靠它启用（直接写 `luci-i18n-*-zh-cn=y` 会被 `make defconfig` 覆盖）。配置里已保留。
 - `luci-theme-argon` 系列：改从 `jerrykuku` 上游源码包编译；如果上游改了 `LUCI_BASENAME`，`luci-i18n-argon-config-zh-cn` 可能不存在，此时只是 warning，不影响构建。
 - AIC8800 驱动随内核/`mac80211` 演进可能编译失败；临时规避：`extra_packages` 填 `-kmod-aic8800-sdio`。
+- 固件已改用 apk（`.apk`）打包。DNS 分流/缓存由 MosDNS 负责；不使用 SmartDNS（上游预编译资产为 `.ipk`，与 apk 不兼容），相关本地包与脚本已移除。
 - BBRv3 补丁按内核版本从 `patches/kernel/bbrv3/kernel-<ver>/` 选取。main 换内核后若本仓库还没补齐对应版本，
   会自动跳过并回退 BBR v1（日志与 step summary 里有 warning），不会让构建失败；要强制校验用 `BBRV3_STRICT=1`。
-  当前只有 `kernel-6.12` / `kernel-6.18` 两套，7.4 mainline 会自动回退 v1。
+  当前有 `kernel-6.12` / `kernel-6.18` / `kernel-7.4` 三套，7.4 mainline 默认启用 BBRv3。
 
 ---
 

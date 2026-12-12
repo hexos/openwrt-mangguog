@@ -140,8 +140,9 @@ kbuild 的 `syncconfig` 遇到无值的新符号就直接失败（CI 无法交�
 修法与判据：
 
 1. 复现 CI 的真实上下文：`generic/config-7.4` + `rockchip/armv8/config-7.4` +
-   `profiles/m28c/target.config` 里的 `CONFIG_KERNEL_*` 覆盖项（`DEBUG_INFO`、`DEBUG_INFO_BTF`、
-   `BPF_EVENTS`、`CGROUPS`、`CGROUP_BPF`、`XDP_SOCKETS`）。
+   `profiles/m28c/target.config` 里的 `CONFIG_KERNEL_*` 覆盖项（`DEBUG_INFO_REDUCED` 关闭，
+   `DEBUG_INFO`、`DEBUG_INFO_BTF`、`DEBUG_INFO_BTF_MODULES`、`BPF_EVENTS`、`CGROUPS`、
+   `CGROUP_BPF`、`XDP_SOCKETS` 开启）。
 2. `make ARCH=arm64 olddefconfig` 求出该上下文下的完整解，再把结果**折回**两份 config
    （保留原种子里的显式 `# CONFIG_x is not set` 行，新符号按解出来的值补上）。
 3. 判据：`make ARCH=arm64 syncconfig` 在同样上下文下 **rc=0 且输出里没有 `(NEW)`**。
@@ -172,19 +173,16 @@ ERROR: failed to create package: package version is invalid
 ```
 
 OpenWrt 的 `include/kernel.mk` 用 `$(subst -rc,_rc,$(LINUX_VERSION))` 生成 kmod 版本
-（`7.4_rc4.1.0-r5`），而 apk 的版本语法不允许 suffix 之后再出现 `.数字`。这不是本仓库能改的
-上游行为，所以 `profiles/m28c/target.config` 里显式关掉 apk：
+（`7.4_rc5.1.0-r5`），而 apk 的版本语法不允许 suffix 之后再出现 `.数字`。
 
-```text
-# CONFIG_USE_APK is not set
-```
-
-改用 opkg（`.ipk`）后版本号不再受 apk 语法限制，第三方 kmod 生态（qmodem 等）本来也是按 opkg 测试的。
-如果以后要回到 apk，必须先让 kmod 版本号合法化（例如内核版本改用不带 `-rc` 的写法）。
+现在的处理是在内核版本锁定后运行 `scripts/patch-apk-kernel-version.sh`：仅在 `LINUX_VERSION` 含 `-rc`
+时把 `.$(PKG_VERSION)` 改写为 `_$(subst .,_,$(PKG_VERSION))`，得到 `7.4_rc5_1_0-r5`；正式版内核
+保持上游写法。脚本幂等，`APK_VERSION_STRICT=1` 时若上游格式变化则失败关闭。
+`profiles/m28c/target.config` 已启用 `CONFIG_USE_APK=y`，打包格式为 `.apk`。
 
 ### 9.3 mac80211（backports）跟不上 7.x 的无线 API
 
-换成 opkg 后构建又前进了很长一段（run 46179500146，跑到约 70 分钟），最后死在 OpenWrt 自带的
+历史上换成 opkg 后构建又前进了很长一段（run 46179500146，跑到约 70 分钟），最后死在 OpenWrt 自带的
 mac80211 包：
 
 ```text

@@ -50,8 +50,6 @@ openwrt-configs/
 │   │   ├── mosdns/
 │   │   │   ├── mosdns_custom/
 │   │   │   └── rules/
-│   │   └── smartdns/
-│   │       └── custom.conf
 │   └── usr/
 │       └── bin/
 │           └── custom-scripts/

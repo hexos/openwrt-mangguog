@@ -1,0 +1,94 @@
+#!/bin/sh
+# M28C 温度读取（RK3528）：输出形如 "CPU: 45.6°C" 或 "CPU: 45.6°C, WiFi: 51.0°C"
+#
+# RK3528 的热区 type 常见为 cpu-thermal / soc-thermal，LVTS / MT7987 变体
+# 也一并兼容，避免跨内核升级后 zone 编号变化导致读错传感器。因此按「type 宽匹配 → 任意有效热区 → hwmon temp*_input」三级探测，
+# 并对读数做合法性校验，避免把 0 / 空值 / 越界值显示成温度。
+
+# 默认读取真实 sysfs；测试时可用环境变量覆盖到临时目录（设备上不设置，行为不变）
+THERMAL_PATH="${TEMPINFO_THERMAL_PATH:-/sys/class/thermal}"
+HWMON_PATH="${TEMPINFO_HWMON_PATH:-/sys/class/hwmon}"
+
+# 校验并格式化一个 sysfs 温度值（单位毫摄氏度）。
+# 合法输出一位小数的摄氏度；非法（空、非数字、0/负值、越界）返回 1 且无输出。
+# 合理范围：0°C 以上 ~ 150°C（0 是 LVTS 未校准的典型无效读数）。
+fmt_temp() {
+	awk '
+		{
+			v = $1 + 0
+			# 0 是 LVTS 未校准时的典型无效读数，同样视为无效
+			if ($1 !~ /^[0-9-]+$/ || v <= 0 || v > 150000)
+				exit 1
+			printf "%.1f", v / 1000
+			exit
+		}
+	' "$1" 2>/dev/null
+}
+
+# 第一轮：按 type 宽匹配 CPU / SoC 热区（覆盖各内核版本命名）
+cpu_temp=""
+for z in "$THERMAL_PATH"/thermal_zone*; do
+	[ -r "$z/temp" ] || continue
+	case "$(cat "$z/type" 2>/dev/null)" in
+	*cpu*|*CPU*|*soc*|*SOC*|*lvts*|*LVTS*)
+		cpu_temp="$(fmt_temp "$z/temp")"
+		[ -n "$cpu_temp" ] && break
+		cpu_temp=""
+		;;
+	esac
+done
+
+# 第二轮：type 未命中时，接受任意读数合法的热区（取第一个有效值）
+if [ -z "$cpu_temp" ]; then
+	for z in "$THERMAL_PATH"/thermal_zone*; do
+		[ -r "$z/temp" ] || continue
+		cpu_temp="$(fmt_temp "$z/temp")"
+		[ -n "$cpu_temp" ] && break
+		cpu_temp=""
+	done
+fi
+
+# 第三轮：热区缺失时回退到 hwmon 的 temp*_input（CONFIG_THERMAL_HWMON=y）
+# RK3528 / MT7987 的 LVTS 在 hwmon 中名字可能含 rk3528 / mt7987 / lvts / thermal，不能当成 WiFi。
+if [ -z "$cpu_temp" ]; then
+	for h in "$HWMON_PATH"/hwmon*; do
+		[ -d "$h" ] || continue
+		hname="$(cat "$h/name" 2>/dev/null)"
+		# 明确的 CPU 热源：直接采信其读数
+		case "$hname" in
+		*lvts*|*LVTS*|*thermal*|*cpu*|*CPU*|*soc*|*SOC*|*rk3528*|*RK3528*)
+			: ;;
+		# 已知无线网卡：跳过（那是 WiFi 温度，不是 CPU）
+		mt76*|mt7915*|mt7916*|mt7981*|mt7986*|iwlwifi*|ath*) continue ;;
+		esac
+		for t in "$h"/temp*_input; do
+			[ -r "$t" ] || continue
+			cpu_temp="$(fmt_temp "$t")"
+			[ -n "$cpu_temp" ] && break
+			cpu_temp=""
+		done
+		[ -n "$cpu_temp" ] && break
+	done
+fi
+
+# WiFi 温度（可选）：附加 M.2 无线网卡温度（不与 CPU/LVTS 热源混淆）
+wifi_temp=""
+for h in "$HWMON_PATH"/hwmon*; do
+	[ -d "$h" ] || continue
+	hname="$(cat "$h/name" 2>/dev/null)"
+	case "$hname" in
+	*lvts*|*LVTS*|*thermal*|*cpu*|*CPU*|*soc*|*SOC*|*rk3528*|*RK3528*) continue ;;
+	mt76*|mt7915*|mt7916*|mt7981*|mt7986*|mt79*|iwlwifi*|ath*)
+		wifi_temp="$(fmt_temp "$h/temp1_input")"
+		;;
+	esac
+	[ -n "$wifi_temp" ] && break
+done
+
+if [ -z "$cpu_temp" ]; then
+	echo "?"
+elif [ -n "$wifi_temp" ]; then
+	echo "CPU: ${cpu_temp}°C, WiFi: ${wifi_temp}°C"
+else
+	echo "CPU: ${cpu_temp}°C"
+fi
